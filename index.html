@@ -2537,36 +2537,41 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     bubble.classList.add("show");
     expr = (key === "reverse" || key === "pos99" || key === "speed9999" || key === "countdown") ? "surprise" : "happy";
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); expr = "happy"; }, Math.min(5200, 1900 + text.length * 95));
+    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); expr = "happy"; }, Math.min(3600, 1500 + text.length * 70));
     if (voice !== false && audio && audio.speak) audio.speak(text);
   }
   function se(name) { if (audio && audio.se && audio.se[name]) audio.se[name](); }
 
   /* ---- race state ---- */
-  var TRACK = 2250; /* metres; speed-feel tune 2026-12-17: top speed +52% and distance +50% so clear stays ~2.5-3.5min while scroll feels fast */
+  var TRACK = 1440; /* metres. Scene restructure 2026-12-17: short driving
+     segments (~11s) each ending in a FORCED bug event, total clear
+     ~100-130s. Previous 2250m/2.8min bored the player, and avoiding
+     puddles left rivals 200-400m behind (off-screen, empty road). */
   var state = null;
   function freshState() {
     return {
       phase: "title", t: 0, raceT: 0, countT: 0, countStep: -1,
       dist: 0, speed: 0, lane: 3, laneY: 3, tilt: 0, wheelRot: 0,
       rivals: [
-        { dist: 6,  lane: 0, laneT: 0, base: 11.9, color: "#f9b8d0", dark: "#ef7fa8", name: "pink" },
-        { dist: 3,  lane: 1, laneT: 1, base: 11.1, color: "#cdb4f2", dark: "#9a7bd8", name: "purple" },
-        { dist: 0,  lane: 2, laneT: 2, base: 12.6, color: "#a8d8f8", dark: "#6fb3e8", name: "blue" }
+        { dist: 10, lane: 0, laneT: 0, base: 14.6, color: "#f9b8d0", dark: "#ef7fa8", name: "pink" },
+        { dist: 5,  lane: 1, laneT: 1, base: 13.9, color: "#cdb4f2", dark: "#9a7bd8", name: "purple" },
+        { dist: 0,  lane: 2, laneT: 2, base: 15.2, color: "#a8d8f8", dark: "#6fb3e8", name: "blue" }
       ],
       up: false, down: false,
       posOverride: null, posOverrideUntil: 0,
       speedBugUntil: 0, lapFlipUntil: 0, cornerUntil: 0,
       bugHoldUntil: 0, puddleUntil: 0, rivalLaneT: 6,
-      events: {}, lastPos: 4, overtakeSaid: 0,
-      /* bubble puddle rows: 2-3 lanes covered, always a gap to aim for */
+      events: {}, lastPos: 4, overtakeSaid: 0, sceneIdx: 0,
+      laneRepeatT: 0, upPrev: false, downPrev: false,
+      /* one puddle row per scene segment, 2 lanes covered, gap to aim for */
       puddles: [
-        { dist: 450, lane: 0 }, { dist: 450, lane: 1 },
-        { dist: 780, lane: 2 }, { dist: 780, lane: 3 },
-        { dist: 1140, lane: 1 }, { dist: 1140, lane: 2 },
-        { dist: 1470, lane: 0 }, { dist: 1470, lane: 3 },
-        { dist: 1770, lane: 1 }, { dist: 1770, lane: 2 }, { dist: 1770, lane: 3 },
-        { dist: 2040, lane: 0 }, { dist: 2040, lane: 1 }
+        { dist: 120, lane: 0 }, { dist: 120, lane: 1 },
+        { dist: 300, lane: 2 }, { dist: 300, lane: 3 },
+        { dist: 480, lane: 1 }, { dist: 480, lane: 2 },
+        { dist: 660, lane: 0 }, { dist: 660, lane: 3 },
+        { dist: 840, lane: 1 }, { dist: 840, lane: 2 },
+        { dist: 1020, lane: 0 }, { dist: 1020, lane: 1 },
+        { dist: 1200, lane: 2 }, { dist: 1200, lane: 3 }
       ].map(function (q) { q.hit = false; return q; }),
       finished: false, finishPos: null, confetti: []
     };
@@ -3024,57 +3029,52 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     else { speedEl.textContent = String(Math.round(Math.abs(state.speed) * 10)); speedEl.classList.remove("bug"); }
   }
 
-  /* ---- events / bugs ----
-     Distance gates: every bug fires no matter how the player drives.
-     Each reveal slows the whole field (bugHold) and shows a huge banner
-     + Mint bubble/voice + SE, held ~2s so it cannot be blown past. */
+  /* ---- scenes / forced bug events ----
+     The race is a sequence of short scenes. Each scene is a brief
+     driving segment ending in a FORCED bug event that fires in order
+     no matter what the player does (avoiding/hitting puddles, lane
+     choice, speed). Presentation is snappy: banner + Mint line,
+     ~1.3s of gentle slow-down, then straight back to driving. */
   var bannerEl = $("rcBugBanner"), bannerTimer = null;
   function showBanner(jp, en, secs) {
     bannerEl.textContent = shared.lang === "en" ? en : jp;
     bannerEl.classList.add("show");
     clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, (secs || 2) * 1000);
+    bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, (secs || 1.5) * 1000);
   }
-  function fire(key, fn) {
-    if (state.events[key]) return;
-    state.events[key] = true;
-    fn();
-  }
-  function bugGate(key, jp, en, holdSecs, apply) {
-    fire(key, function () {
-      state.bugHoldUntil = Math.max(state.bugHoldUntil, state.t + holdSecs);
-      showBanner(jp, en, holdSecs + 0.4);
-      se("bug");
-      if (apply) apply();
-      say(key);
-    });
-  }
+  var SCENES = [
+    { at: 180,  key: "pos99",     jp: "99位！？",       en: "99th!?",
+      apply: function (now) { state.posOverride = 99; state.posOverrideUntil = now + 4; } },
+    { at: 360,  key: "pos1",      jp: "1位！？",        en: "1st!?",
+      apply: function (now) { state.posOverride = 1; state.posOverrideUntil = now + 4; } },
+    { at: 540,  key: "speed9999", jp: "9999km/h！？",   en: "9,999 km/h!?",
+      apply: function (now) { state.speedBugUntil = now + 3.4; } },
+    { at: 720,  key: "lapFlip",   jp: "ラップ 3/1！？", en: "Lap 3/1!?",
+      apply: function (now) { state.lapFlipUntil = now + 4; } },
+    { at: 900,  key: "bubbles",   jp: "泡でぷかぷか！", en: "Bubble float!",
+      apply: function (now) { state.puddleUntil = now + 2.4; } },
+    { at: 1080, key: "corner",    jp: "二輪走行！？",   en: "Two wheels!?",
+      apply: function (now) { state.cornerUntil = now + 3.6; } }
+    /* final scene: goal arch says START, fired by finish() at TRACK */
+  ];
   function checkEvents() {
     var d = state.dist, now = state.t;
-    if (d > 300) bugGate("pos99", "99位！？", "99th!?", 2.0, function () {
-      state.posOverride = 99; state.posOverrideUntil = now + 8;
-    });
-    if (d > 600) bugGate("pos1", "1位！？", "1st!?", 2.0, function () {
-      state.posOverride = 1; state.posOverrideUntil = now + 8;
-    });
-    if (d > 930) bugGate("speed9999", "9999km/h！？", "9,999 km/h!?", 2.4, function () {
-      state.speedBugUntil = now + 7; /* crawl while the meter screams */
-    });
-    if (d > 1320) bugGate("lapFlip", "ラップ 3/1！？", "Lap 3/1!?", 2.0, function () {
-      state.lapFlipUntil = now + 8;
-    });
-    if (d > 1620) bugGate("bubbles", "泡でぷかぷか！", "Bubble float!", 2.0, function () {
-      state.puddleUntil = now + 3.2; /* forced float, unavoidable */
-    });
-    if (d > 1950) bugGate("corner", "二輪走行！？", "Two wheels!?", 2.2, function () {
-      state.cornerUntil = now + 6;
-    });
-    /* puddle obstacles: hitting one slows you and splashes bubbles */
+    while (state.sceneIdx < SCENES.length && d >= SCENES[state.sceneIdx].at) {
+      var sc = SCENES[state.sceneIdx++];
+      state.events[sc.key] = true;
+      state.bugHoldUntil = Math.max(state.bugHoldUntil, now + 1.3);
+      showBanner(sc.jp, sc.en, 1.5);
+      se("bug");
+      sc.apply(now);
+      say(sc.key);
+    }
+    /* puddle obstacles: a splash and a brief slow-down, nothing more.
+       They never gate progress or events, hit or avoided. */
     state.puddles.forEach(function (q) {
-      if (!q.hit && Math.abs(d - q.dist) < 6 && Math.round(state.laneY) === q.lane && state.speed > 2) {
+      if (!q.hit && Math.abs(d - q.dist) < 7 && Math.round(state.laneY) === q.lane && state.speed > 2) {
         q.hit = true;
-        state.puddleUntil = Math.max(state.puddleUntil, now + 1.8);
-        state.speed *= 0.35;
+        state.puddleUntil = Math.max(state.puddleUntil, now + 0.9);
+        state.speed *= 0.55;
         se("wobble");
       }
     });
@@ -3090,7 +3090,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     state.finished = true;
     state.finishPos = position();
     se("jingle");
-    showBanner("ゴールがSTART！？", "Goal says START!?", 2.4);
+    showBanner("ゴールがSTART！？", "Goal says START!?", 1.7);
     say("goal");
     if (!REDUCED) {
       var colors = ["#f0b93f", "#f49abe", "#7fd8ae", "#a8d8f8", "#cdb4f2"];
@@ -3113,7 +3113,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
         : state.finishPos + "位でゴール！ タイム " + time.toFixed(1) + "秒";
       $("rcClearPop").classList.remove("rc-hidden");
       say("clear");
-    }, 2400);
+    }, 1700);
   }
 
   /* ---- main loop ---- */
@@ -3127,7 +3127,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     var countEl = $("rcCount");
     if (state.phase === "countdown") {
       state.countT += dt;
-      var step = Math.floor(state.countT / 0.85);
+      var step = Math.floor(state.countT / 0.62);
       var labels = ["3", "2", "1", "0", "-1"];
       if (step !== state.countStep && step < labels.length) {
         state.countStep = step;
@@ -3136,10 +3136,10 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
         se(step >= 3 ? "bug" : "wobble");
         if (step === 4) say("countdown");
       }
-      if (state.countT >= 0.85 * 5) {
+      if (state.countT >= 0.62 * 5) {
         state.phase = "reverse"; state.countT = 0;
         countEl.textContent = shared.lang === "en" ? "GO!?" : "スタート！？";
-        showBanner("逆走！？", "Backwards!?", 2.6);
+        showBanner("逆走！？", "Backwards!?", 1.8);
         se("escape"); say("reverse"); /* catchphrase: once, here */
       }
     } else if (state.phase === "reverse") {
@@ -3148,7 +3148,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       state.dist += state.speed * dt;
       state.wheelRot -= dt * 7;
       state.rivals.forEach(function (r) { r.dist += r.base * 0.4 * dt; });
-      if (state.countT > 3.4) {
+      if (state.countT > 2.4) {
         state.phase = "race"; state.speed = 0;
         countEl.classList.remove("show");
         say("recover");
@@ -3156,9 +3156,9 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     } else if (state.phase === "race" || state.phase === "finished") {
       if (state.phase === "race") state.raceT += dt;
       var maxSpeed = 16;
-      if (state.t < state.speedBugUntil) maxSpeed = Math.min(maxSpeed, 2.2);
-      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 3.5); /* slow-mo bug reveal */
-      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, 4.0);
+      if (state.t < state.speedBugUntil) maxSpeed = Math.min(maxSpeed, 2.4);
+      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 7); /* brief ease-off for the bug reveal, no drag */
+      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, 6.0);
       /* auto-drive: no accelerator. The car accelerates to the tuned
          pace by itself; bug holds / puddles / blocking only slow it. */
       var targetSpeed = state.phase === "race" ? maxSpeed : 0;
@@ -3167,26 +3167,36 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       state.speed = Math.max(0, state.speed);
       state.dist += state.speed * dt;
       state.wheelRot += state.speed * dt * 1.5;
-      if (state.up) state.lane = Math.max(0, state.lane - dt * 2.6);
-      if (state.down) state.lane = Math.min(3, state.lane + dt * 2.6);
-      state.laneY += (state.lane - state.laneY) * Math.min(1, dt * 7);
+      /* lane-only control: discrete steps, hold to repeat. The target
+         lane is always an integer, so the car never settles between
+         lanes (a source of the old "something feels off" state). */
+      state.laneRepeatT -= dt;
+      var laneDir = (state.up && !state.down) ? -1 : (state.down && !state.up) ? 1 : 0;
+      var laneEdge = (state.up && !state.upPrev) || (state.down && !state.downPrev);
+      if (laneDir !== 0 && (laneEdge || state.laneRepeatT <= 0)) {
+        state.lane = Math.max(0, Math.min(3, Math.round(state.lane) + laneDir));
+        state.laneRepeatT = laneEdge ? 0.34 : 0.24;
+      }
+      state.upPrev = state.up; state.downPrev = state.down;
+      state.laneY += (state.lane - state.laneY) * Math.min(1, dt * 9);
       /* rivals wander lanes so the player must steer around them */
       state.rivalLaneT -= dt;
       if (state.rivalLaneT <= 0) {
-        state.rivalLaneT = 5 + Math.random() * 4;
+        state.rivalLaneT = 3.5 + Math.random() * 3;
         var rr2 = state.rivals[Math.floor(Math.random() * 3)];
         rr2.laneT = Math.max(0, Math.min(3, rr2.laneT + (Math.random() < 0.5 ? -1 : 1)));
       }
       state.rivals.forEach(function (r, i) {
         r.lane += (r.laneT - r.lane) * Math.min(1, dt * 0.9);
-        var rubber = state.dist - r.dist > 105 ? 1.14 : (r.dist - state.dist > 105 ? 0.88 : 1);
-        var sp = r.base * rubber * (1 + Math.sin(state.t * 0.7 + i * 2.1) * 0.06);
-        if (state.t < state.bugHoldUntil) sp *= 0.35; /* field slows for bug reveal */
-        if (r.dist < TRACK + 40) r.dist += sp * dt;
-        /* blocking: same lane, overlapping -> you are stuck behind until you steer */
-        if (Math.abs(state.laneY - r.lane) < 0.55 && Math.abs(state.dist - r.dist) < 10 && state.speed > sp) {
-          state.speed = Math.max(sp * 0.9, state.speed - 26 * dt);
-        }
+        /* pack keeping: rivals always stay near the player and on
+           screen. No blocking collision — steering is for puddles
+           and fun, never a stuck-behind state. */
+        var gap = state.dist - r.dist;
+        var sp = r.base * (1 + Math.sin(state.t * 0.7 + i * 2.1) * 0.05);
+        if (gap > 28) sp = Math.max(sp, state.speed + 1.6);
+        else if (gap < -28) sp = Math.min(sp, Math.max(9, state.speed - 2.2));
+        if (state.t < state.bugHoldUntil) sp *= 0.6;
+        if (r.dist < TRACK + 30) r.dist += sp * dt;
       });
       state.tilt = state.t < state.cornerUntil && !REDUCED
         ? Math.sin(state.t * 3.2) * 0.17 - 0.10 : state.tilt * 0.9;
