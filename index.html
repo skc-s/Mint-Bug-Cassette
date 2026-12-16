@@ -679,10 +679,31 @@
     #gameScreen #enemyHud { top: calc(104px + env(safe-area-inset-top, 0px)); }
     #gameScreen #playerHud { top: calc(232px + env(safe-area-inset-top, 0px)); }
   }
+
+  /* landscape recommendation: portrait-only, gentle, non-blocking */
+  #rotateHint {
+    display: none; position: fixed; z-index: 60; left: 50%;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); pointer-events: none;
+    align-items: center; gap: 9px; white-space: nowrap;
+    background: rgba(255,255,255,.96); color: #a04a72;
+    border: 3px solid #f49abe; border-radius: 999px;
+    padding: 8px 18px 8px 14px; font-size: 16px; font-weight: 800;
+    box-shadow: 0 8px 22px rgba(200,110,160,.35);
+  }
+  #rotateHint .rh-phone {
+    display: inline-block; width: 13px; height: 22px; border: 3px solid #ef7fa8;
+    border-radius: 4px; background: #ffeef5; flex: none;
+    animation: rhTilt 2.4s ease-in-out infinite;
+  }
+  @keyframes rhTilt { 0%,55%,100% { transform: rotate(0deg); } 25%,40% { transform: rotate(90deg); } }
+  @media (prefers-reduced-motion: reduce) { #rotateHint .rh-phone { animation: none; transform: rotate(90deg); } }
+  @media (orientation: portrait) { #rotateHint { display: flex; } }
 </style>
 </head>
 <body>
 
+<div id="rotateHint" role="status"><span class="rh-phone" aria-hidden="true"></span><span id="rotateHintText">横向きがおすすめだよ！</span></div>
 <div id="shelfScreen">
   <header class="sh-head">
     <div class="sh-sign">
@@ -2536,31 +2557,44 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
   }
 
   var LINES = {
-    intro:    ["わあ、今日はスライムカーレースです！ぽよっと号で優勝します！", "Wow, a slime car race today! We'll win in the Poyotto car!"],
-    countdown:["あれ、カウントがマイナス1になりました！まだスタートしてません！", "Huh, the countdown went to minus one! We haven't started yet!"],
-    reverse:  ["逆に走ってます！これは仕様です！", "We're driving backwards! This is a feature!"],
+    intro:    ["レースです！優勝します！", "It's race day! We'll win!"],
+    countdown:["マイナス1！？", "Minus one!?"],
+    reverse:  ["逆走です！これは仕様です！", "Backwards! This is a feature!"],
     recover:  ["向き直しました！今度こそ追いかけます！", "We're facing the right way! Now let's chase them!"],
     pos99:    ["順位が99位になりました！四台しかいないのに！", "Our position became 99th! There are only four cars!"],
-    pos1:     ["今度は1位です！でも、一番後ろを走ってます！", "Now we're 1st! But we're running at the very back!"],
+    pos1:     ["今度は1位になりました！さっきは99位だったのに！", "Now we're 1st! We were 99th a moment ago!"],
     overtake: ["やった、抜きました！その調子です！", "Yes, we passed one! Keep it up!"],
     speed9999:["時速9999キロです！でも、とってもゆっくりです！", "We're going 9,999 kilometres per hour! But very, very slowly!"],
     lapFlip:  ["ラップが、3分の1になりました！分数になっちゃいました！", "The lap became one third! It turned into a fraction!"],
     bubbles:  ["泡の水たまりです！ぷかぷか浮いて、進みません！", "A bubble puddle! We're floating and not moving!"],
-    corner:   ["最後のコーナーです！車が傾いて、二輪走行です！", "The final corner! The car is tilting on two wheels!"],
-    goal:     ["ゴールしました！あれ、スタートって書いてあります！", "We finished! Wait, it says START!"],
+    corner:   ["コーナーです！車が傾いて、二輪走行です！", "A corner! The car is tilting on two wheels!"],
+    goal:     ["ゴール！STARTって書いてある！", "Goal! It says START!"],
     clear:    ["クリアです！バグじゃありません、全部仕様でした！", "Clear! They weren't bugs — they were all features!"],
     idle:     ["車は自動で走りますよ！▲▼でレーン移動です！", "The car drives itself! Use ▲▼ to change lanes!"]
   };
   var bubble = $("rcBubble"), bubbleTimer = null, expr = "happy";
-  function say(key, voice) {
-    var pair = LINES[key]; if (!pair) return;
+  /* Voice/bubble sync: estimate utterance length so the bubble stays up
+     while Mint is speaking, and remember when she will be done. Event
+     lines are spaced so they never cut each other off; low-priority
+     lines (overtake) are skipped while she is still talking. speak()
+     itself cancels any previous utterance before starting a new one. */
+  var voiceBusyUntil = 0;
+  function say(key, voice, lowPriority) {
+    var pair = LINES[key]; if (!pair) return false;
+    var nowMs = performance.now();
+    if (lowPriority && voice !== false && nowMs < voiceBusyUntil) return false;
     var text = shared.lang === "en" ? pair[1] : pair[0];
+    var estMs = 600 + text.length * (shared.lang === "en" ? 78 : 165);
     bubble.textContent = text;
     bubble.classList.add("show");
     expr = (key === "reverse" || key === "pos99" || key === "speed9999" || key === "countdown") ? "surprise" : "happy";
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); expr = "happy"; }, Math.min(3600, 1500 + text.length * 70));
-    if (voice !== false && audio && audio.speak) audio.speak(text);
+    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); expr = "happy"; }, Math.min(5600, estMs + 500));
+    if (voice !== false && audio && audio.speak) {
+      audio.speak(text);
+      voiceBusyUntil = nowMs + estMs;
+    }
+    return true;
   }
   function se(name) { if (audio && audio.se && audio.se[name]) audio.se[name](); }
 
@@ -2581,7 +2615,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       ],
       up: false, down: false,
       posOverride: null, posOverrideUntil: 0,
-      speedBugUntil: 0, lapFlipUntil: 0, cornerUntil: 0,
+      speedBugUntil: 0, lapFlipUntil: 0, cornerUntil: 0, bubbleEventUntil: 0,
       bugHoldUntil: 0, puddleUntil: 0, rivalLaneT: 6,
       events: {}, lastPos: 4, overtakeSaid: 0, sceneIdx: 0,
       movedLane: false, hintShown: false,
@@ -3002,7 +3036,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     drawList.sort(function (a, b) { return a.lane - b.lane; });
     drawList.forEach(function (c) {
       if (c.x < -220 || c.x > W + 220) return;
-      var cy = roadTop + laneH * (c.lane + 0.86);
+      var cy = roadTop + laneH * (c.lane + 0.86) - (c.player && state.t < state.bubbleEventUntil ? (13 + Math.sin(state.t * 3.4) * 4) * carScale : 0);
       var bob = REDUCED ? 0 : Math.sin(state.t * (9 + Math.min(1, Math.abs(c.speed) / 16) * 5) + c.lane * 2) * (1.4 + Math.min(1, Math.abs(c.speed) / 16) * 1.3);
       var tilt = c.player ? state.tilt : 0;
       var backwards = c.player && state.phase === "reverse";
@@ -3016,7 +3050,25 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
         ctx.fillText("!?", c.x, cy - 118 * carScale);
       }
     });
-    if (state.t < state.puddleUntil) {
+    if (state.t < state.bubbleEventUntil) {
+      /* forced bubble scene: a big bubble puddle right under the car,
+         wherever it is, plus a cluster of rising bubbles around it */
+      var bpy = roadTop + laneH * (state.laneY + 0.86);
+      ell(playerX, bpy + 6, 118 * carScale, 20 * carScale, "rgba(140,205,250,.9)");
+      ell(playerX - 52 * carScale, bpy - 2, 34 * carScale, 13 * carScale, "rgba(255,255,255,.75)");
+      ell(playerX + 44 * carScale, bpy - 4, 42 * carScale, 15 * carScale, "rgba(255,255,255,.65)");
+      ell(playerX + 2 * carScale, bpy + 2, 52 * carScale, 14 * carScale, "rgba(210,240,255,.8)");
+      for (var bj = 0; bj < 16; bj++) {
+        var rise = ((state.t * 46 + bj * 37) % 120);
+        var bx2 = playerX + Math.sin(bj * 2.4 + state.t * 1.7) * 78 * carScale + ((bj % 5) - 2) * 22 * carScale;
+        var by2 = bpy - 6 - rise * carScale;
+        var br = (7 + (bj % 4) * 3.4) * carScale;
+        ctx.beginPath(); ctx.arc(bx2, by2, br, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(220,245,255,.55)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2; ctx.stroke();
+        ell(bx2 - br * 0.32, by2 - br * 0.32, br * 0.28, br * 0.2, "rgba(255,255,255,.95)");
+      }
+    } else if (state.t < state.puddleUntil) {
       for (var bi = 0; bi < 9; bi++) {
         var ba = bi / 9 * Math.PI * 2 + state.t * 2.2;
         ell(playerX + Math.cos(ba) * 62 * carScale, roadTop + laneH * (state.laneY + 0.62) + Math.sin(ba) * 26 * carScale,
@@ -3081,17 +3133,19 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       subJp: "順位が99位になっちゃった！", subEn: "Our position became 99th!",
       apply: function (now) { state.posOverride = 99; state.posOverrideUntil = now + 4; } },
     { at: 360,  key: "pos1",      jp: "1位！？",        en: "1st!?",
-      subJp: "後ろを走ってるのに1位表示！", subEn: "It says 1st, but we're at the back!",
+      subJp: "順位表示が99位から1位に！", subEn: "Position display jumped 99th to 1st!",
       apply: function (now) { state.posOverride = 1; state.posOverrideUntil = now + 4; } },
     { at: 540,  key: "speed9999", jp: "9999km/h！？",   en: "9,999 km/h!?",
       subJp: "速度表示が9999、でもゆっくり！", subEn: "Speed says 9,999, but we're crawling!",
-      apply: function (now) { state.speedBugUntil = now + 3.4; } },
+      apply: function (now) { state.speedBugUntil = now + 3.4; state.speed = Math.min(state.speed, 6); } },
     { at: 720,  key: "lapFlip",   jp: "ラップ 3/1！？", en: "Lap 3/1!?",
       subJp: "ラップ表示が分数になっちゃった！", subEn: "The lap display became a fraction!",
       apply: function (now) { state.lapFlipUntil = now + 4; } },
     { at: 900,  key: "bubbles",   jp: "泡でぷかぷか！", en: "Bubble float!",
       subJp: "泡で浮いて進めなくなった！", subEn: "Floating on bubbles, can't move!",
-      apply: function (now) { state.puddleUntil = now + 2.4; } },
+      /* the bubble puddle spawns AT the car, wherever it is, so the
+         scene always reads as bubbles even with no obstacle nearby */
+      apply: function (now) { state.puddleUntil = now + 2.6; state.bubbleEventUntil = now + 2.6; state.speed = Math.min(state.speed, 5); } },
     { at: 1080, key: "corner",    jp: "二輪走行！？",   en: "Two wheels!?",
       subJp: "車が傾いて二輪で走ってる！", subEn: "The car tilted onto two wheels!",
       apply: function (now) { state.cornerUntil = now + 3.6; } }
@@ -3103,7 +3157,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       var sc = SCENES[state.sceneIdx++];
       state.events[sc.key] = true;
       state.bugHoldUntil = Math.max(state.bugHoldUntil, now + 1.3);
-      showBanner(sc.jp, sc.en, 1.9, sc.subJp, sc.subEn);
+      showBanner(sc.jp, sc.en, 2.4, sc.subJp, sc.subEn);
       se("bug");
       sc.apply(now);
       say(sc.key);
@@ -3119,8 +3173,10 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
     });
     var pos = position();
-    if (state.phase === "race" && pos < state.lastPos && state.overtakeSaid < 2 && d > 120 && now > state.bugHoldUntil) {
-      state.overtakeSaid++; se("pop"); say("overtake");
+    var hudIsReal = state.posOverride === null || now >= state.posOverrideUntil;
+    var nextSceneIn = state.sceneIdx < SCENES.length ? SCENES[state.sceneIdx].at - d : 9999;
+    if (state.phase === "race" && pos < state.lastPos && state.overtakeSaid < 2 && d > 120 && now > state.bugHoldUntil && hudIsReal && nextSceneIn > 70) {
+      if (say("overtake", true, true)) { state.overtakeSaid++; se("pop"); }
     }
     state.lastPos = pos;
   }
@@ -3154,7 +3210,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
         : state.finishPos + "位でゴール！ タイム " + time.toFixed(1) + "秒";
       $("rcClearPop").classList.remove("rc-hidden");
       say("clear");
-    }, 1700);
+    }, 3400);
   }
 
   /* ---- main loop ---- */
@@ -3177,7 +3233,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
         se(step >= 3 ? "bug" : "wobble");
         if (step === 4) say("countdown");
       }
-      if (state.countT >= 0.8 * 5) {
+      if (state.countT >= 0.8 * 4 + 2.0) { /* -1 holds: line finishes before reverse line */
         state.phase = "reverse"; state.countT = 0;
         countEl.textContent = shared.lang === "en" ? "GO!?" : "スタート！？";
         showBanner("逆走！？", "Backwards!?", 2.0,
@@ -3190,7 +3246,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       state.dist += state.speed * dt;
       state.wheelRot -= dt * 7;
       state.rivals.forEach(function (r) { r.dist += r.base * 0.25 * dt; });
-      if (state.countT > 2.4) {
+      if (state.countT > 2.9) {
         state.phase = "race"; state.speed = 0;
         countEl.classList.remove("show");
         say("recover");
@@ -3198,16 +3254,16 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     } else if (state.phase === "race" || state.phase === "finished") {
       if (state.phase === "race") state.raceT += dt;
       /* beginner ramp: gentle first scenes, full speed by scene 4 */
-      var maxSpeed = state.dist < 180 ? 9 : state.dist < 360 ? 11.5 : state.dist < 540 ? 13.5 : 16;
+      var maxSpeed = state.dist < 180 ? 10 : state.dist < 360 ? 13 : state.dist < 540 ? 15 : 17.5;
       if (state.t < state.speedBugUntil) maxSpeed = Math.min(maxSpeed, 2.4);
-      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 7); /* brief ease-off for the bug reveal, no drag */
-      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, 6.0);
+      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 8); /* brief ease-off for the bug reveal, no drag */
+      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, state.t < state.bubbleEventUntil ? 2.2 : 6.0);
       /* auto-drive: no accelerator. The car accelerates to the tuned
          pace by itself; bug holds / puddles / blocking only slow it. */
       var targetSpeed = state.phase === "race" ? maxSpeed : 0;
-      var accel = state.dist < 180 ? 2.4 : state.dist < 360 ? 3.8 : 6.5;
+      var accel = state.dist < 180 ? 2.8 : state.dist < 360 ? 4.4 : 7.2;
       if (state.speed < targetSpeed) state.speed = Math.min(targetSpeed, state.speed + accel * dt);
-      else state.speed = Math.max(targetSpeed, state.speed - 5.2 * dt);
+      else state.speed = Math.max(targetSpeed, state.speed - ((state.t < state.speedBugUntil || state.t < state.bubbleEventUntil) ? 16 : 5.2) * dt);
       state.speed = Math.max(0, state.speed);
       state.dist += state.speed * dt;
       state.wheelRot += state.speed * dt * 1.5;
@@ -3244,16 +3300,16 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
            screen. No blocking collision — steering is for puddles
            and fun, never a stuck-behind state. */
         var gap = state.dist - r.dist;
-        var rampCap = state.dist < 180 ? 9 : state.dist < 360 ? 11.5 : state.dist < 540 ? 13.5 : 16;
-        var sp = r.base * (rampCap / 16) * (1 + Math.sin(state.t * 0.7 + i * 2.1) * 0.05);
-        if (gap > 20) sp = Math.max(sp, state.speed + 1.6);
-        else if (gap < -20) sp = Math.min(sp, Math.max(5, state.speed - 2.5));
-        sp = Math.min(sp, rampCap + 2);
+        var rampCap = state.dist < 180 ? 10 : state.dist < 360 ? 13 : state.dist < 540 ? 15 : 17.5;
+        var sp = r.base * (rampCap / 17.5) * (1 + Math.sin(state.t * 0.7 + i * 2.1) * 0.05);
+        if (gap > 8) sp = Math.max(sp, state.speed + 3.5);
+        else if (gap < -14) sp = Math.min(sp, Math.max(5, state.speed - 3.5));
+        sp = Math.min(sp, rampCap + 4.5);
         if (state.t < state.bugHoldUntil) sp *= 0.6;
         if (r.dist < TRACK + 30) r.dist += sp * dt;
       });
       state.tilt = state.t < state.cornerUntil && !REDUCED
-        ? Math.sin(state.t * 3.2) * 0.17 - 0.10 : state.tilt * 0.9;
+        ? Math.sin(state.t * 3.2) * 0.05 - 0.22 : state.tilt * 0.9;
       if (state.phase === "race") {
         checkEvents();
         if (state.dist >= TRACK) finish();
@@ -3846,6 +3902,19 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('service-worker.js').catch(function(){});
   });
 }
+</script>
+
+<script>
+/* landscape hint text follows the shared JP/EN setting */
+(function () {
+  var el = document.getElementById('rotateHintText');
+  function upd() {
+    var en = window.__BM && window.__BM.save && window.__BM.save.lang === 'en';
+    var t = en ? 'Landscape recommended!' : '横向きがおすすめだよ！';
+    if (el && el.textContent !== t) el.textContent = t;
+  }
+  upd(); setInterval(upd, 800);
+})();
 </script>
 </body>
 </html>
