@@ -2543,16 +2543,16 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
   function se(name) { if (audio && audio.se && audio.se[name]) audio.se[name](); }
 
   /* ---- race state ---- */
-  var TRACK = 1500; /* metres; slower pace, ~2.5-3.5min clear (user playtest 2026-12-17: too fast, bugs missed) */
+  var TRACK = 2250; /* metres; speed-feel tune 2026-12-17: top speed +52% and distance +50% so clear stays ~2.5-3.5min while scroll feels fast */
   var state = null;
   function freshState() {
     return {
       phase: "title", t: 0, raceT: 0, countT: 0, countStep: -1,
       dist: 0, speed: 0, lane: 3, laneY: 3, tilt: 0, wheelRot: 0,
       rivals: [
-        { dist: 6,  lane: 0, laneT: 0, base: 7.9, color: "#f9b8d0", dark: "#ef7fa8", name: "pink" },
-        { dist: 3,  lane: 1, laneT: 1, base: 7.4, color: "#cdb4f2", dark: "#9a7bd8", name: "purple" },
-        { dist: 0,  lane: 2, laneT: 2, base: 8.4, color: "#a8d8f8", dark: "#6fb3e8", name: "blue" }
+        { dist: 6,  lane: 0, laneT: 0, base: 11.9, color: "#f9b8d0", dark: "#ef7fa8", name: "pink" },
+        { dist: 3,  lane: 1, laneT: 1, base: 11.1, color: "#cdb4f2", dark: "#9a7bd8", name: "purple" },
+        { dist: 0,  lane: 2, laneT: 2, base: 12.6, color: "#a8d8f8", dark: "#6fb3e8", name: "blue" }
       ],
       up: false, down: false,
       posOverride: null, posOverrideUntil: 0,
@@ -2561,12 +2561,12 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       events: {}, lastPos: 4, overtakeSaid: 0,
       /* bubble puddle rows: 2-3 lanes covered, always a gap to aim for */
       puddles: [
-        { dist: 300, lane: 0 }, { dist: 300, lane: 1 },
-        { dist: 520, lane: 2 }, { dist: 520, lane: 3 },
-        { dist: 760, lane: 1 }, { dist: 760, lane: 2 },
-        { dist: 980, lane: 0 }, { dist: 980, lane: 3 },
-        { dist: 1180, lane: 1 }, { dist: 1180, lane: 2 }, { dist: 1180, lane: 3 },
-        { dist: 1360, lane: 0 }, { dist: 1360, lane: 1 }
+        { dist: 450, lane: 0 }, { dist: 450, lane: 1 },
+        { dist: 780, lane: 2 }, { dist: 780, lane: 3 },
+        { dist: 1140, lane: 1 }, { dist: 1140, lane: 2 },
+        { dist: 1470, lane: 0 }, { dist: 1470, lane: 3 },
+        { dist: 1770, lane: 1 }, { dist: 1770, lane: 2 }, { dist: 1770, lane: 3 },
+        { dist: 2040, lane: 0 }, { dist: 2040, lane: 1 }
       ].map(function (q) { q.hit = false; return q; }),
       finished: false, finishPos: null, confetti: []
     };
@@ -2606,26 +2606,29 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
      - sloped windshield + low rounded nose + yellow headlight at front
      - tall rear + spoiler wing + red taillight at back
      - star door label, slime driver visible through the window */
-  function drawCar(x, y, s, body, dark, rot, tilt, moving, backwards) {
+  function drawCar(x, y, s, body, dark, rot, tilt, moving, backwards, spd) {
     ctx.save();
     ctx.translate(x, y);
     if (tilt) ctx.rotate(tilt);
+    var spdF = Math.min(1, Math.abs(spd || 0) / 16); /* 0..1 speed factor for cues */
+    if (!REDUCED && spdF > 0.45) ctx.scale(1 + (spdF - 0.45) * 0.09, 1); /* subtle FOV stretch */
     var w = 150 * s, h = 74 * s;
     /* motion lines + dust BEHIND the car (left when going right,
        right when the reverse bug sends it backwards) */
     if (moving && !REDUCED) {
       var dir = backwards ? 1 : -1;
-      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 4 * s; ctx.lineCap = "round";
-      for (var i = 0; i < 3; i++) {
-        var ly = -h * (0.25 + i * 0.28);
-        var len = (34 + ((state.t * 90 + i * 37) % 30)) * s;
+      ctx.strokeStyle = "rgba(255,255,255," + (0.45 + spdF * 0.4) + ")"; ctx.lineWidth = 4 * s; ctx.lineCap = "round";
+      for (var i = 0; i < 4; i++) {
+        var ly = -h * (0.18 + i * 0.24);
+        var len = (30 + spdF * 85 + ((state.t * (90 + spdF * 160) + i * 37) % 34)) * s;
         ctx.beginPath();
         ctx.moveTo(dir * w * 0.56, ly);
         ctx.lineTo(dir * (w * 0.56 + len), ly);
         ctx.stroke();
       }
-      ell(dir * w * 0.62, -4 * s, 13 * s, 7 * s, "rgba(255,255,255,.55)");
-      ell(dir * w * 0.78, -2 * s, 9 * s, 5 * s, "rgba(255,255,255,.4)");
+      ell(dir * w * (0.62 + spdF * 0.18), -4 * s, (13 + spdF * 9) * s, 7 * s, "rgba(255,255,255,.55)");
+      ell(dir * w * (0.80 + spdF * 0.30), -2 * s, (9 + spdF * 8) * s, 5 * s, "rgba(255,255,255,.4)");
+      ell(dir * w * (1.0 + spdF * 0.45), -1 * s, (6 + spdF * 6) * s, 4 * s, "rgba(255,255,255,.28)");
     }
     /* shadow */
     ell(0, 2 * s, w * 0.48, 8 * s, "rgba(40,50,80,.25)");
@@ -2852,7 +2855,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     /* clouds drifting with distance */
     ctx.fillStyle = "rgba(255,255,255,.92)";
     for (var ci = 0; ci < 4; ci++) {
-      var clx = ((ci * 340 - state.dist * 6) % (W + 260) + W + 260) % (W + 260) - 130;
+      var clx = ((ci * 340 - state.dist * 9) % (W + 260) + W + 260) % (W + 260) - 130;
       var cly = 44 + ci * 34;
       ell(clx, cly, 52, 20, "rgba(255,255,255,.92)");
       ell(clx + 34, cly + 6, 38, 16, "rgba(255,255,255,.92)");
@@ -2861,9 +2864,21 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     var roadTop = H * (portrait ? 0.46 : 0.52);
     var roadH = H - roadTop - (portrait ? 150 : 92);
     var laneH = roadH / 4;
-    /* hills + grandstand */
-    ell(W * 0.18, roadTop + 6, W * 0.42, 56, "#9fe0b0");
-    ell(W * 0.72, roadTop + 8, W * 0.4, 48, "#8ad69e");
+    /* parallax hills: far layer drifts slowly, near trees sweep by —
+       layered scroll is what sells the speed (gentle, no shake) */
+    for (var hi = 0; hi < 3; hi++) {
+      var hx = ((hi * W * 0.55 - state.dist * 2.2) % (W * 1.65) + W * 1.65) % (W * 1.65) - W * 0.32;
+      ell(hx, roadTop + 8, W * 0.34, 52, hi % 2 ? "#8ad69e" : "#9fe0b0");
+    }
+    for (var ti = 0; ti < 7; ti++) {
+      var tx = ((ti * 230 - state.dist * 7.5) % (W + 460) + W + 460) % (W + 460) - 230;
+      var tBase = roadTop - 14, tH = 44 + (ti % 3) * 13;
+      ctx.fillStyle = "#a9805c"; ctx.fillRect(tx - 3, tBase - tH * 0.45, 6, tH * 0.45);
+      ell(tx, tBase - tH * 0.72, 26 + (ti % 3) * 6, tH * 0.42, ti % 2 ? "#6fce96" : "#57bd8f");
+      ell(tx - 16, tBase - tH * 0.55, 17, tH * 0.3, ti % 2 ? "#57bd8f" : "#6fce96");
+      ell(tx + 16, tBase - tH * 0.55, 17, tH * 0.3, ti % 2 ? "#7fd8ae" : "#6fce96");
+    }
+    /* grandstand */
     var gsW = Math.min(roadRight * 0.78, 760), gsX = 26, gsY = roadTop - Math.min(150, H * 0.24);
     if (!portrait && gsY > 118) {
       ctx.fillStyle = "#f49abe";
@@ -2882,7 +2897,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
     }
     /* kerb */
-    for (var kx = -((state.dist * 14) % 96); kx < W; kx += 96) {
+    for (var kx = -((state.dist * 15) % 96); kx < W; kx += 96) {
       ctx.fillStyle = "#f49abe"; ctx.fillRect(kx, roadTop - 12, 48, 12);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(kx + 48, roadTop - 12, 48, 12);
     }
@@ -2891,12 +2906,33 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 5; ctx.lineCap = "round";
     for (var ln = 1; ln < 4; ln++) {
       var ly = roadTop + laneH * ln;
-      for (var dx = -((state.dist * 14) % 150); dx < W; dx += 150) {
+      for (var dx = -((state.dist * 15) % 150); dx < W; dx += 150) {
         ctx.beginPath(); ctx.moveTo(dx, ly); ctx.lineTo(dx + 62, ly); ctx.stroke();
       }
     }
+    /* wind streaks at speed: thin, low-alpha, calm (eye-friendly) */
+    var spdNow = Math.abs(state.speed);
+    if (!REDUCED && spdNow > 7 && state.phase === "race") {
+      var wf = Math.min(1, (spdNow - 7) / 9);
+      ctx.strokeStyle = "rgba(255,255,255," + (0.10 + wf * 0.22) + ")";
+      ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (var wi = 0; wi < 9; wi++) {
+        var wy = roadTop + ((wi * 67 + 23) % Math.max(60, roadH - 30));
+        var wx = W - ((state.t * (520 + wf * 620) + wi * 173) % (W + 320)) + 160;
+        var wl = 46 + wf * 90 + (wi % 3) * 22;
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + wl, wy); ctx.stroke();
+      }
+    }
+    /* foreground posts rushing past at the road's near edge (fastest layer) */
+    for (var fp = -((state.dist * 17.5) % 190); fp < W; fp += 190) {
+      var fy = roadTop + roadH + 2;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(fp, fy - 26, 7, 26);
+      ctx.fillStyle = "#ef7fa8"; ctx.fillRect(fp, fy - 26, 7, 9);
+      ell(fp + 26, fy + 4, 20, 6, "rgba(87,189,143,.55)");
+      ell(fp + 92, fy + 6, 15, 5, "rgba(87,189,143,.4)");
+    }
     /* start / goal line + arch (arch says START — that's the bug) */
-    var pxPerM = 14;
+    var pxPerM = 15;
     var playerX = roadRight * 0.34;
     function worldX(d) { return playerX + (d - state.dist) * pxPerM; }
     [0, TRACK].forEach(function (d) {
@@ -2937,12 +2973,12 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     drawList.forEach(function (c) {
       if (c.x < -220 || c.x > W + 220) return;
       var cy = roadTop + laneH * (c.lane + 0.86);
-      var bob = REDUCED ? 0 : Math.sin(state.t * 9 + c.lane * 2) * 1.6;
+      var bob = REDUCED ? 0 : Math.sin(state.t * (9 + Math.min(1, Math.abs(c.speed) / 16) * 5) + c.lane * 2) * (1.4 + Math.min(1, Math.abs(c.speed) / 16) * 1.3);
       var tilt = c.player ? state.tilt : 0;
       var backwards = c.player && state.phase === "reverse";
       drawCar(c.x, cy + bob, carScale * (0.92 + c.lane * 0.045), c.body, c.dark,
-              state.wheelRot * (c.player ? 1 : c.speed / 12), tilt,
-              Math.abs(c.speed) > 1.5, backwards);
+              state.wheelRot * (c.player ? 1 : c.speed / 16), tilt,
+              Math.abs(c.speed) > 1.5, backwards, c.speed);
       if (c.player && state.phase === "reverse") {
         ctx.fillStyle = "#ef5f8f";
         ctx.font = "800 34px 'M PLUS Rounded 1c', sans-serif";
@@ -2985,7 +3021,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     if (now < state.lapFlipUntil) { lapEl.textContent = "3/1"; lapEl.classList.add("bug"); }
     else { lapEl.textContent = lap + "/3"; lapEl.classList.remove("bug"); }
     if (now < state.speedBugUntil) { speedEl.textContent = "9999"; speedEl.classList.add("bug"); }
-    else { speedEl.textContent = String(Math.round(Math.abs(state.speed) * 9)); speedEl.classList.remove("bug"); }
+    else { speedEl.textContent = String(Math.round(Math.abs(state.speed) * 10)); speedEl.classList.remove("bug"); }
   }
 
   /* ---- events / bugs ----
@@ -3015,22 +3051,22 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
   }
   function checkEvents() {
     var d = state.dist, now = state.t;
-    if (d > 200) bugGate("pos99", "99位！？", "99th!?", 2.0, function () {
+    if (d > 300) bugGate("pos99", "99位！？", "99th!?", 2.0, function () {
       state.posOverride = 99; state.posOverrideUntil = now + 8;
     });
-    if (d > 400) bugGate("pos1", "1位！？", "1st!?", 2.0, function () {
+    if (d > 600) bugGate("pos1", "1位！？", "1st!?", 2.0, function () {
       state.posOverride = 1; state.posOverrideUntil = now + 8;
     });
-    if (d > 620) bugGate("speed9999", "9999km/h！？", "9,999 km/h!?", 2.4, function () {
+    if (d > 930) bugGate("speed9999", "9999km/h！？", "9,999 km/h!?", 2.4, function () {
       state.speedBugUntil = now + 7; /* crawl while the meter screams */
     });
-    if (d > 880) bugGate("lapFlip", "ラップ 3/1！？", "Lap 3/1!?", 2.0, function () {
+    if (d > 1320) bugGate("lapFlip", "ラップ 3/1！？", "Lap 3/1!?", 2.0, function () {
       state.lapFlipUntil = now + 8;
     });
-    if (d > 1080) bugGate("bubbles", "泡でぷかぷか！", "Bubble float!", 2.0, function () {
+    if (d > 1620) bugGate("bubbles", "泡でぷかぷか！", "Bubble float!", 2.0, function () {
       state.puddleUntil = now + 3.2; /* forced float, unavoidable */
     });
-    if (d > 1300) bugGate("corner", "二輪走行！？", "Two wheels!?", 2.2, function () {
+    if (d > 1950) bugGate("corner", "二輪走行！？", "Two wheels!?", 2.2, function () {
       state.cornerUntil = now + 6;
     });
     /* puddle obstacles: hitting one slows you and splashes bubbles */
@@ -3043,7 +3079,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
     });
     var pos = position();
-    if (state.phase === "race" && pos < state.lastPos && state.overtakeSaid < 2 && d > 80 && now > state.bugHoldUntil) {
+    if (state.phase === "race" && pos < state.lastPos && state.overtakeSaid < 2 && d > 120 && now > state.bugHoldUntil) {
       state.overtakeSaid++; se("pop"); say("overtake");
     }
     state.lastPos = pos;
@@ -3108,7 +3144,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
     } else if (state.phase === "reverse") {
       state.countT += dt; state.raceT += dt;
-      state.speed = -4.2;
+      state.speed = -6.0;
       state.dist += state.speed * dt;
       state.wheelRot -= dt * 7;
       state.rivals.forEach(function (r) { r.dist += r.base * 0.4 * dt; });
@@ -3119,18 +3155,18 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
     } else if (state.phase === "race" || state.phase === "finished") {
       if (state.phase === "race") state.raceT += dt;
-      var maxSpeed = 10.5;
+      var maxSpeed = 16;
       if (state.t < state.speedBugUntil) maxSpeed = Math.min(maxSpeed, 2.2);
-      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 2.8); /* slow-mo bug reveal */
-      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, 3.0);
+      if (state.t < state.bugHoldUntil) maxSpeed = Math.min(maxSpeed, 3.5); /* slow-mo bug reveal */
+      if (state.t < state.puddleUntil) maxSpeed = Math.min(maxSpeed, 4.0);
       /* auto-drive: no accelerator. The car accelerates to the tuned
          pace by itself; bug holds / puddles / blocking only slow it. */
       var targetSpeed = state.phase === "race" ? maxSpeed : 0;
-      if (state.speed < targetSpeed) state.speed = Math.min(targetSpeed, state.speed + 4.2 * dt);
-      else state.speed = Math.max(targetSpeed, state.speed - 3.2 * dt);
+      if (state.speed < targetSpeed) state.speed = Math.min(targetSpeed, state.speed + 6.5 * dt);
+      else state.speed = Math.max(targetSpeed, state.speed - 5.2 * dt);
       state.speed = Math.max(0, state.speed);
       state.dist += state.speed * dt;
-      state.wheelRot += state.speed * dt * 1.15;
+      state.wheelRot += state.speed * dt * 1.5;
       if (state.up) state.lane = Math.max(0, state.lane - dt * 2.6);
       if (state.down) state.lane = Math.min(3, state.lane + dt * 2.6);
       state.laneY += (state.lane - state.laneY) * Math.min(1, dt * 7);
@@ -3143,13 +3179,13 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
       }
       state.rivals.forEach(function (r, i) {
         r.lane += (r.laneT - r.lane) * Math.min(1, dt * 0.9);
-        var rubber = state.dist - r.dist > 70 ? 1.14 : (r.dist - state.dist > 70 ? 0.88 : 1);
+        var rubber = state.dist - r.dist > 105 ? 1.14 : (r.dist - state.dist > 105 ? 0.88 : 1);
         var sp = r.base * rubber * (1 + Math.sin(state.t * 0.7 + i * 2.1) * 0.06);
         if (state.t < state.bugHoldUntil) sp *= 0.35; /* field slows for bug reveal */
         if (r.dist < TRACK + 40) r.dist += sp * dt;
         /* blocking: same lane, overlapping -> you are stuck behind until you steer */
-        if (Math.abs(state.laneY - r.lane) < 0.55 && Math.abs(state.dist - r.dist) < 8 && state.speed > sp) {
-          state.speed = Math.max(sp * 0.9, state.speed - 18 * dt);
+        if (Math.abs(state.laneY - r.lane) < 0.55 && Math.abs(state.dist - r.dist) < 10 && state.speed > sp) {
+          state.speed = Math.max(sp * 0.9, state.speed - 26 * dt);
         }
       });
       state.tilt = state.t < state.cornerUntil && !REDUCED
@@ -3298,7 +3334,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
     debugSetDist: function (d) { state.dist = d; },
     debugFinish: function () {
       if (state.phase === "title") startRace();
-      state.phase = "race"; state.dist = TRACK - 1; state.speed = 9;
+      state.phase = "race"; state.dist = TRACK - 1; state.speed = 14;
     }
   };
 })();
