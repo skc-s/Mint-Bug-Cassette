@@ -321,6 +321,9 @@
   #shelfScreen .sh-cart.racing { background: linear-gradient(160deg, #a8d8f8, #6fb3e8); }
   #shelfScreen .sh-cart.racing .sh-genre { background: #3d8bc2; }
   #shelfScreen .sh-cart.racing .sh-title { color: #2c6ea8; }
+  #shelfScreen .sh-cart.fishing { background: linear-gradient(160deg, #9fe0d8, #5fb8a6); }
+  #shelfScreen .sh-cart.fishing .sh-genre { background: #3f8a7a; }
+  #shelfScreen .sh-cart.fishing .sh-title { color: #2e7d63; }
   #racingScreen { position: fixed; inset: 0; overflow: hidden; background: #bfe6f7; }
   #racingScreen.sh-hidden { display: none !important; }
   #rcCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -451,6 +454,185 @@
     #rcCount { left: 50%; }
     #rcHint { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   }
+
+/* ============ cassette #3: バグ釣り ============
+   Prototype CSS, scoped under #fishingScreen so nothing leaks into
+   the shelf or the RPG/racing cassettes. */
+#fishingScreen { position: fixed; inset: 0; overflow: hidden; background: #cdeeda; color: #3c5a4c;
+  font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic UI", "Hiragino Sans", system-ui, sans-serif;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+#fishingScreen.sh-hidden { display: none !important; }
+#fishingScreen .tbtn.fishing-backBtn { background: #ef7fa8; border-color: #e58fb2; color: #fff; }
+/* duo: keep top-right buttons clear of the system pill (~84px) */
+@media (min-width: 900px) and (max-width: 1000px) { #fishingScreen .topbar { padding-right: 84px; } }
+@media (min-width: 440px) and (max-width: 520px) { #fishingScreen .topbar { padding-right: 84px; } }
+#fishingScreen #fishingApp{ position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#fishingScreen #fishingCv{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#fishingScreen button{ font-family: inherit; cursor: pointer; border: none; }
+#fishingScreen button:disabled{ opacity: .5; cursor: default; }
+#fishingScreen .topbar{
+    position: absolute; z-index: 30;
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100vw - 24px);
+  }
+#fishingScreen .tbtn{
+    min-height: 44px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.9); border: 2px solid #a9dbc2;
+    color: #3f6b58; font-weight: 800; font-size: 15px;
+    box-shadow: 0 3px 10px rgba(60,110,85,.18);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+#fishingScreen .tbtn:active{ transform: translateY(1px); }
+#fishingScreen .goalPill{ cursor: default; background: #fff7e0; border-color: #f2d492; color: #9a6b2f; }
+#fishingScreen .tbtn .cnt{ background: #57b98f; color: #fff; border-radius: 999px; padding: 0 8px; font-size: 13px; line-height: 20px; }
+#fishingScreen .titleWrap{ position: absolute; z-index: 20; left: 6%; top: 15%; max-width: min(600px, 88vw); pointer-events: none; }
+#fishingScreen .titleWrap h1{
+    margin: 0; font-size: clamp(46px, 9vw, 92px); font-weight: 800; letter-spacing: .02em;
+    color: #2e7d63; line-height: 1.12;
+    text-shadow: 3px 3px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0 8px 22px rgba(70,140,110,.35);
+  }
+#fishingScreen .titleWrap .sub{
+    margin: 14px 0 0 0; font-size: clamp(15px, 2.4vw, 20px); font-weight: 800; color: #3d6a55;
+    width: fit-content; max-width: 100%; background: rgba(255,255,255,.62);
+    padding: 5px 16px; border-radius: 999px;
+  }
+#fishingScreen .startBtn{
+    pointer-events: auto; margin-top: 26px; min-height: 60px; padding: 14px 46px;
+    border-radius: 999px; background: #57b98f; color: #fff;
+    font-size: clamp(20px, 3.4vw, 26px); font-weight: 800; letter-spacing: .06em;
+    box-shadow: 0 6px 0 #3f9671, 0 14px 26px rgba(60,140,105,.35);
+  }
+#fishingScreen .startBtn:active{ transform: translateY(4px); box-shadow: 0 2px 0 #3f9671; }
+#fishingScreen .titleNote{ margin: 14px 0 0 0; font-size: 14px; font-weight: 700; color: #4a7260; width: fit-content; max-width: 100%; background: rgba(255,255,255,.55); padding: 4px 14px; border-radius: 999px; }
+@media (orientation: portrait){#fishingScreen .titleWrap{ top: 17.5%; left: 7%; }}
+@media (max-width: 560px){#fishingScreen .topbar{ gap: 6px; }
+#fishingScreen .tbtn{ min-height: 40px; padding: 4px 11px; font-size: 13.5px; }}
+#fishingScreen #fishingBubble{
+    position: absolute; z-index: 22; max-width: min(350px, 64vw);
+    background: rgba(255,255,255,.96); border: 3px solid #9fd3ba; border-radius: 22px;
+    padding: 12px 17px; font-size: 17px; font-weight: 700; line-height: 1.5; color: #40584c;
+    box-shadow: 0 8px 22px rgba(60,110,85,.2);
+    opacity: 0; transform: translateY(8px) scale(.97); pointer-events: none;
+    transition: opacity .35s ease, transform .6s ease;
+  }
+#fishingScreen #fishingBubble.show{ opacity: 1; transform: translateY(0) scale(1); }
+#fishingScreen #fishingBubble::after{
+    content: ""; position: absolute; right: 34px; bottom: -13px; width: 20px; height: 20px;
+    background: rgba(255,255,255,.96); border-right: 3px solid #9fd3ba; border-bottom: 3px solid #9fd3ba;
+    transform: rotate(45deg); border-bottom-right-radius: 6px;
+  }
+@media (orientation: portrait){#fishingScreen #fishingBubble{ max-width: 60vw; font-size: 16px; }}
+#fishingScreen .controls{
+    position: absolute; z-index: 30; left: 16px;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    max-width: calc(100vw - 32px);
+  }
+#fishingScreen .hint{
+    background: rgba(255,255,255,.85); border: 2px solid #a9dbc2; border-radius: 999px;
+    padding: 5px 16px; font-size: 15px; font-weight: 800; color: #3d6a55;
+    box-shadow: 0 3px 10px rgba(60,110,85,.15); max-width: 72vw;
+  }
+#fishingScreen .reelPanel{
+    width: min(330px, 68vw); background: rgba(255,255,255,.93);
+    border: 3px solid #a9dbc2; border-radius: 20px; padding: 10px 16px 12px;
+    box-shadow: 0 6px 18px rgba(60,110,85,.18);
+  }
+#fishingScreen .reelPanel .row{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#fishingScreen .reelPanel .lab{ font-size: 17px; font-weight: 800; color: #2e8a63; }
+#fishingScreen .reelPanel .escLab{ font-size: 13px; font-weight: 800; color: #c96a4a; white-space: nowrap; }
+#fishingScreen .bar{ margin-top: 6px; height: 18px; border-radius: 999px; background: #e2efe4; border: 2px solid #b6cdbb; overflow: hidden; }
+#fishingScreen .bar .fill{ height: 100%; width: 0%; border-radius: 999px; background: #57b98f; transition: width .12s ease; }
+#fishingScreen .bar.thin{ height: 10px; margin-top: 7px; border-width: 1px; }
+#fishingScreen .bar.thin .fill{ background: #f2a18a; transition: none; }
+#fishingScreen .cmd{
+    min-height: 62px; padding: 12px 34px; border-radius: 999px;
+    background: rgba(255,255,255,.96); font-size: 22px; font-weight: 800;
+    border: 3px solid #8fd8b8; color: #2e8a63;
+    box-shadow: 0 5px 0 rgba(90,130,110,.35), 0 10px 20px rgba(60,110,85,.18);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+#fishingScreen .cmd:active:not(:disabled){ transform: translateY(3px); box-shadow: 0 2px 0 rgba(90,130,110,.35); }
+#fishingScreen .cmd.bite{ border-color: #f2b39a; color: #c96a4a; }
+#fishingScreen .cmd.reel{ border-color: #a9cdec; color: #4a7bab; }
+#fishingScreen .cmd.suggest{ animation: suggestPulse .8s ease-in-out infinite; }
+@keyframes suggestPulse{ 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce){#fishingScreen .cmd.suggest{ animation: none; }}
+@media (orientation: landscape) and (max-height: 520px){#fishingScreen .cmd{ min-height: 52px; font-size: 19px; padding: 8px 26px; }
+#fishingScreen .hint{ font-size: 13px; padding: 3px 12px; }
+#fishingScreen .controls{ gap: 7px; }}
+#fishingScreen #fishingBanner{
+    position: absolute; z-index: 25; left: 44%; top: 20%; transform: translate(-50%,-50%) scale(.9);
+    background: rgba(255,255,255,.94); border: 3px solid #a9dbc2; border-radius: 24px;
+    padding: 14px 36px; font-size: clamp(24px, 5vw, 40px); font-weight: 800; color: #2e8a63;
+    box-shadow: 0 12px 30px rgba(60,110,85,.25); opacity: 0; pointer-events: none;
+    transition: opacity .4s ease, transform .4s ease; white-space: nowrap;
+  }
+#fishingScreen #fishingBanner.show{ opacity: 1; transform: translate(-50%,-50%) scale(1); }
+@media (orientation: portrait){#fishingScreen #fishingBanner{ left: 50%; top: 17%; }}
+#fishingScreen #fishingCollection, #fishingScreen #fishingEnding{
+    position: absolute; inset: 0; z-index: 60; display: none;
+    background: rgba(52,88,72,.45); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; padding: 18px;
+  }
+#fishingScreen #fishingCollection.open, #fishingScreen #fishingEnding.open{ display: flex; }
+#fishingScreen .colPanel{
+    background: #fffdf4; border: 3px solid #a9dbc2; border-radius: 28px;
+    width: min(700px, 100%); max-height: min(88dvh, 760px); overflow-y: auto;
+    padding: 22px 22px 18px; box-shadow: 0 24px 60px rgba(40,80,60,.35);
+  }
+#fishingScreen .colPanel h2{ margin: 0; font-size: 26px; color: #2e7d63; }
+#fishingScreen #fishingEnding .colPanel{ text-align: center; }
+#fishingScreen #fishingEnding h2{ font-size: clamp(30px, 6vw, 44px); color: #e8876b; }
+#fishingScreen #fishingEnding .colGrid{ grid-template-columns: repeat(3, 1fr); max-width: 480px; margin: 0 auto; }
+#fishingScreen .colPanel .colSub{ margin: 4px 0 16px; font-weight: 700; color: #6d8a7a; font-size: 15px; }
+#fishingScreen .colGrid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+#fishingScreen .colCard{ background: #f2faf3; border: 2px solid #cdeeda; border-radius: 20px; padding: 10px 8px 12px; text-align: center; }
+#fishingScreen .colCard canvas{ width: 104px; height: 78px; max-width: 100%; }
+#fishingScreen .colCard .cn{ font-weight: 800; font-size: 17px; color: #46685a; }
+#fishingScreen .colCard .cl{ font-weight: 700; font-size: 13px; color: #b08d5f; }
+#fishingScreen .colCard .cs{ font-weight: 700; font-size: 13px; color: #7d9a89; min-height: 18px; }
+#fishingScreen .colEmpty{ text-align: center; padding: 34px 10px; font-weight: 700; color: #7d9a89; font-size: 16px; line-height: 1.7; white-space: pre-line; }
+#fishingScreen .colFoot{ display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+#fishingScreen .closeBtn{
+    min-height: 54px; padding: 12px 44px; border-radius: 999px; background: #57b98f; color: #fff;
+    font-size: 19px; font-weight: 800; box-shadow: 0 5px 0 #3f9671;
+  }
+#fishingScreen .closeBtn:active{ transform: translateY(3px); box-shadow: 0 2px 0 #3f9671; }
+#fishingScreen .resetBtn{
+    min-height: 48px; padding: 10px 22px; border-radius: 999px; background: #fff;
+    border: 2px solid #f0c4b8; color: #c96a4a; font-size: 15px; font-weight: 800;
+  }
+#fishingScreen .resetBtn.armed{ background: #fdeee8; border-color: #e8876b; }
+#fishingScreen #fishingClearPop{
+    position: absolute; inset: 0; z-index: 80; display: none;
+    background: rgba(38,46,42,.52);
+    align-items: center; justify-content: center; padding: 18px;
+    opacity: 0; transition: opacity .3s ease;
+  }
+#fishingScreen #fishingClearPop.open{ display: flex; }
+#fishingScreen #fishingClearPop.show{ opacity: 1; }
+#fishingScreen .clearCard{
+    background: #ffffff; border-radius: 24px; text-align: center;
+    width: min(340px, 100%); padding: 30px 26px 24px;
+    box-shadow: 0 18px 48px rgba(20,34,28,.35);
+    transform: translateY(10px) scale(.97);
+    transition: transform .35s ease;
+    font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  }
+#fishingScreen #fishingClearPop.show .clearCard{ transform: translateY(0) scale(1); }
+#fishingScreen .clearIcon{
+    width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 20px;
+    background: #e3f5ec; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; line-height: 1;
+  }
+#fishingScreen .clearCard h2{ margin: 0; font-size: 32px; font-weight: 800; color: #23473a; letter-spacing: .04em; }
+#fishingScreen .clearCard p{ margin: 8px 0 22px; font-size: 16px; font-weight: 600; color: #5f7268; }
+#fishingScreen .clearBtn{ width: 100%; min-height: 52px; border-radius: 14px; background: #3fae82; color: #fff; font-size: 18px; font-weight: 800; }
+#fishingScreen .clearBtn:active{ background: #35926d; }
+@media (prefers-reduced-motion: reduce){#fishingScreen #fishingClearPop, #fishingScreen .clearCard{ transition: none; }
+#fishingScreen .clearCard{ transform: none; }}
+#fishingScreen .hidden{ display: none !important; }
 </style>
 <style>
 
@@ -766,10 +948,31 @@
             <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4.5" fill="#ef6f6c"/><path d="M9 4.6v6.8L15 8z" fill="#fff"/></svg>動画
           </button>
           </div>
-          <button class="sh-cart soon c2" type="button" data-soon aria-label="まだあそべないカセット">
+          <div class="sh-cartWrap">
+          <button class="sh-cart fishing" id="fishingCart" type="button" aria-label="釣り バグ釣りをあそぶ">
             <span class="sh-grip"></span>
-            <span class="sh-label"><span class="sh-q">？</span><span class="sh-soonText">つぎは<br>なにかな</span></span>
+            <span class="sh-label">
+              <span class="sh-genre">FISHING</span>
+              <span class="sh-title">バグ<br><span class="pink">釣り</span></span>
+              <svg class="sh-slimes" viewBox="0 0 150 64" aria-hidden="true">
+              <path d="M118 26 v-14" stroke="#8a6a4a" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="118" cy="16" r="10" fill="#ffffff" stroke="#f08c7d" stroke-width="3"/>
+              <path d="M108 16 a10 10 0 0 1 20 0 Z" fill="#f08c7d"/>
+              <path d="M10 54 q20 -9 40 0 t40 0 t40 0" fill="none" stroke="#5fb8a6" stroke-width="4" stroke-linecap="round"/>
+              <path d="M18 40 C18 26 32 18 48 18 C64 18 76 26 76 40 C76 54 64 60 48 60 C32 60 18 54 18 40 Z" fill="#fbe3a1" stroke="#f0b95a" stroke-width="3"/>
+              <path d="M76 40 L96 28 L96 52 Z" fill="#f0b95a"/>
+              <circle cx="40" cy="36" r="4" fill="#373042"/><circle cx="38" cy="34" r="1.5" fill="#ffffff"/>
+              <path d="M22 46 Q30 50 38 46" fill="none" stroke="#5a3c46" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M52 22 l3 6 6.5.8 -4.7 4.4 1.2 6.4 -5.9 -3.2 -5.9 3.2 1.2 -6.4 -4.7 -4.4 6.5-.8 Z" fill="#ffd75a"/>
+            </svg>
+              <span class="sh-play">▶ あそぶ</span>
+            </span>
+            <span class="sh-seal sh-hidden" id="clearSealFishing" aria-label="クリアずみ">🏆<small>クリア</small></span>
           </button>
+          <button class="sh-videoBtn" type="button" data-video="fishing" aria-label="バグ釣りの動画をみる">
+            <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4.5" fill="#ef6f6c"/><path d="M9 4.6v6.8L15 8z" fill="#fff"/></svg>動画
+          </button>
+          </div>
         </div>
         <div class="sh-plank"></div>
         <div class="sh-row">
@@ -930,6 +1133,73 @@
       <button class="tbtn" id="rcShelfBtn" type="button" style="pointer-events:auto">← 棚にもどる</button>
     </div>
   </div>
+</section>
+<section id="fishingScreen" class="sh-hidden" aria-label="バグ釣り">
+<div id="fishingApp">
+  <canvas id="fishingCv"></canvas>
+
+  <div class="topbar">
+    <button class="tbtn fishing-backBtn" id="fishingBackBtn" type="button">← 棚にもどる</button>
+    <button class="tbtn" id="fishingColBtn" type="button">📖 <span data-fishing-i18n="collection">ずかん</span><span class="cnt" id="fishingColCount">0</span></button>
+    <span class="tbtn goalPill" id="fishingGoalPill">🎯 つれた 0/3</span>
+    <button class="tbtn" id="fishingLangBtn" type="button">EN</button>
+    <button class="tbtn" id="fishingSoundBtn" type="button" aria-label="sound">♪ ON</button>
+    <button class="tbtn" id="fishingVoiceBtn" type="button" aria-label="voice">🗣 ON</button>
+  </div>
+
+  <div class="titleWrap" id="fishingTitleWrap">
+    <h1 id="fishingGameTitle">バグ釣り</h1>
+    <p class="sub" data-fishing-i18n="subtitle">つれるのは、魚だけとはかぎりません</p>
+    <button class="startBtn" id="fishingStartBtn" type="button">▶ <span data-fishing-i18n="start">あそぶ</span></button>
+    <p class="titleNote" id="fishingTitleNote"></p>
+  </div>
+
+  <div id="fishingBubble" role="status"></div>
+  <div id="fishingBanner"></div>
+
+  <div class="controls hidden" id="fishingControls">
+    <div class="hint" id="fishingHint"></div>
+    <div class="reelPanel hidden" id="fishingReelPanel">
+      <div class="row"><span class="lab" id="fishingReelLab">まきあげる！</span><span class="escLab" data-fishing-i18n="escLab">にげちゃうまで</span></div>
+      <div class="bar"><div class="fill" id="fishingReelFill"></div></div>
+      <div class="bar thin"><div class="fill" id="fishingEscFill"></div></div>
+    </div>
+    <button class="cmd" id="fishingActionBtn" type="button">🎣 <span id="fishingActionLabel">つる</span></button>
+  </div>
+
+  <div id="fishingCollection" role="dialog" aria-modal="true">
+    <div class="colPanel">
+      <h2 data-fishing-i18n="colTitle">つれたもの</h2>
+      <p class="colSub" id="fishingColSub"></p>
+      <div class="colGrid" id="fishingColGrid"></div>
+      <div class="colEmpty hidden" id="fishingColEmpty"></div>
+      <div class="colFoot">
+        <button class="closeBtn" id="fishingColClose" type="button" data-fishing-i18n="close">とじる</button>
+        <button class="resetBtn" id="fishingResetBtn" type="button" data-fishing-i18n="reset">ずかんをけす</button>
+      </div>
+    </div>
+  </div>
+  <div id="fishingEnding" role="dialog" aria-modal="true">
+    <div class="colPanel">
+      <h2 data-fishing-i18n="endingTitle">全部仕様でした！</h2>
+      <p class="colSub" data-fishing-i18n="endingSub">3回釣れて、クリアです！</p>
+      <div class="colGrid" id="fishingEndGrid"></div>
+      <div class="colFoot">
+        <button class="closeBtn" id="fishingAgainBtn" type="button" data-fishing-i18n="again">もういちど</button>
+        <button class="resetBtn" id="fishingFreeBtn" type="button" data-fishing-i18n="freePlay">つづけて釣る</button>
+        <button class="tbtn" id="fishingShelfBtn" type="button">← 棚にもどる</button>
+      </div>
+    </div>
+  </div>
+  <div id="fishingClearPop" role="alertdialog" aria-modal="true" aria-labelledby="clearPopTitle">
+    <div class="clearCard">
+      <div class="clearIcon" aria-hidden="true">🏆</div>
+      <h2 id="fishingClearPopTitle" data-fishing-i18n="clearTitle">クリア！</h2>
+      <p data-fishing-i18n="clearSub">3回釣れた</p>
+      <button class="clearBtn" id="fishingClearBtn" type="button" data-fishing-i18n="toEnding">エンディングへ</button>
+    </div>
+  </div>
+</div>
 </section>
 
 <script>
@@ -1221,6 +1491,13 @@ function enterGameBgm() {
 function enterRacingBgm() {
   gameActive = true;
   setBgmMode("racing"); audioInit();
+}
+function enterFishingBgm() {
+  /* fishing plays its own BGM on its own AudioContext; the shelf BGM
+     must not overlap it, so fade the shared BGM out here. exitToShelf
+     resumes the shelf BGM. */
+  gameActive = true;
+  bgmFadeOut();
 }
 function toggleGameSound() {
   save.sound = !save.sound; persist(); applyI18n();
@@ -2514,7 +2791,7 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
   markCleared, persist,
   startBattle, doAttack, doCapture, doRun, startEncounter, setScene, captureSuccess, showEnding, showClearPopup, resetRun, GOAL,
   audio: { unlockShelf: unlockShelfBgm, enterGame: enterGameBgm, exitToShelf: exitToShelfBgm,
-           enterRacing: enterRacingBgm, toggleGameSound, se: SE, speak,
+           enterRacing: enterRacingBgm, enterFishing: enterFishingBgm, toggleGameSound, se: SE, speak,
            toggleShelfSound, isSoundOn: () => save.sound,
            get mode(){ return bgmMode; }, get ctxState(){ return AC ? AC.state : "none"; },
            get timerOn(){ return !!bgmTimer; }, get gainOn(){ return !!bgmGain; } } };
@@ -3466,6 +3743,1378 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
 </script>
 
 <script>
+/* ============ cassette #3: バグ釣り ============
+   Prototype (single file) ported into the shelf: IDs/classes prefixed
+   with fishing-, scoped CSS, shared lang/sound/voice, dex + clear
+   persisted in bugs-fishing-v1. Bug order is fixed: sky -> boot -> spin,
+   3 catches = clear, catchphrase only in bugSky. */
+(function () {
+"use strict";
+/* ================= バグ釣り 試作 =================
+   ミントのバグカセット候補。バグは全部「演出」として組み込んである。 */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*clamp(t,0,1);
+const ease = t=>{ t=clamp(t,0,1); return t*t*(3-2*t); };
+const rand = (a,b)=>a+Math.random()*(b-a);
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- species: the prototype's four, as fish (original) ---------- */
+const SPECIES = [
+  { id:"soraru", ja:"ソラル", en:"Soraru", body:"#fbe3a1", belly:"#fff8e1", accent:"#f0b95a", deco:"star"   },
+  { id:"aomi",   ja:"アオミ", en:"Aomi",   body:"#a8d8f0", belly:"#eef7ff", accent:"#6aa8d8", deco:"drop"   },
+  { id:"murari", ja:"ムラリ", en:"Murari", body:"#cdb4e8", belly:"#f5efff", accent:"#9b7ed0", deco:"sprout" },
+  { id:"coral",  ja:"コラル", en:"Coral",  body:"#ffbebb", belly:"#fff1ec", accent:"#f08c7d", deco:"flower" },
+];
+const speciesById = id => SPECIES.find(s=>s.id===id) || SPECIES[0];
+const BOOT = { ja:"ながぐつ", en:"Boot" };
+
+/* ---------- i18n ---------- */
+const UI = {
+  ja:{ collection:"ずかん", subtitle:"つれるのは、魚だけとはかぎりません", start:"あそぶ",
+       colTitle:"つれたもの", close:"とじる", reset:"ずかんをけす", resetArm:"ほんとうにけす？",
+       colSub:n=>`いま ${n} こ あつまっています`,
+       colEmpty:"まだ なにも つれていません。\n🎣 つるを押して、糸を投げてみましょう！",
+       titleNote:"目標：3回釣ろう", langBtn:"EN",
+       endingTitle:"全部仕様でした！", endingSub:"3回釣れて、クリアです！",
+       again:"もういちど", freePlay:"つづけて釣る",
+       clearTitle:"クリア！", clearSub:"3回釣れた", toEnding:"エンディングへ",
+       goal:(n,g)=>`🎯 つれた ${n}/${g}`, goalFree:"🎯 クリア済み・自由に釣れます",
+       cast:"つる", waiting:"まってね…", bite:"いま！", reel:"まきあげる", busy:"……",
+       hintIdle:"🎣 つるを押して、糸を投げよう",
+       hintWait:"「！」が出るまで待ってね",
+       hintBite:"「！」が出た！タップ！",
+       hintReel:"🌀を連打してバーをいっぱいに！",
+       hintBusy:"見ていてね…",
+       reelLab:"まきあげる！", escLab:"にげちゃうまで",
+       gotcha:n=>`${n}が つれた！`,
+       notes:{ sky:"空を泳いだ", boot:"魚の仲間", spin:"逆さまで回った", normal:"元気な魚" } },
+  en:{ collection:"Dex", subtitle:"You might catch more than fish", start:"Play",
+       colTitle:"Caught So Far", close:"Close", reset:"Erase dex", resetArm:"Really erase?",
+       colSub:n=>`${n} item${n===1?"":"s"} collected so far`,
+       colEmpty:"Nothing caught yet.\nTap 🎣 Cast to throw your line!",
+       titleNote:"Goal: catch 3 times", langBtn:"日本語",
+       endingTitle:"They were all features!", endingSub:"Three catches — you cleared it!",
+       again:"Play again", freePlay:"Keep fishing",
+       clearTitle:"Clear!", clearSub:"You caught 3 times", toEnding:"See the ending",
+       goal:(n,g)=>`🎯 Caught ${n}/${g}`, goalFree:"🎯 Cleared — free fishing",
+       cast:"Cast", waiting:"Wait…", bite:"Now!", reel:"Reel in", busy:"…",
+       hintIdle:"Tap 🎣 Cast to throw your line",
+       hintWait:"Wait for the 「!」…",
+       hintBite:"The 「!」 is here! Tap!",
+       hintReel:"Mash 🌀 to fill the bar!",
+       hintBusy:"Watch closely…",
+       reelLab:"Reel it in!", escLab:"Before it escapes",
+       gotcha:n=>`Caught a ${n}!`,
+       notes:{ sky:"Swam in the sky", boot:"A fish relative", spin:"Spun upside down", normal:"A lively fish" } },
+};
+/* presenter lines: [ja, en]. The catchphrase appears exactly once, in bugSky. */
+const LINES = {
+  title:  [["今日は、バグ釣りです。池の魚たちは、少し変わっています","Today, we're bug fishing. The fish in this pond are a little unusual."]],
+  start:  [["桟橋から釣ります。🎣 つるを押してみましょう","We'll fish from the dock. Tap 🎣 Cast to begin."]],
+  bugSky: [["ウキが、空に浮いています。魚も、空を泳いでいます。……これは仕様です！",
+            "The bobber is floating up into the sky. The fish is swimming through the air, too. …It's a feature!"]],
+  bugBoot:[["釣れたのは、ながぐつでした。魚の仲間です","What we caught was a boot. It is one of the fish's relatives."]],
+  bugSpin:[["逆さまですが、元気です。回るのも、仕様のうちです",
+            "It's upside down, but full of energy. Spinning is within spec, too."]],
+  skyHome:[["空から、ただいまです。無事に釣れました","Welcome back from the sky. Caught safely."]],
+  caught: [["釣れました。元気な魚です","Caught one. A lively fish."],
+           ["釣れました。いい色ですね","Caught one. What a nice colour."]],
+  missed: [["逃げられてしまいました。もう一度、投げてみましょう","It got away. Let's cast once more."],
+           ["あと少しでした。次は「！」で合わせましょう","So close. Next time, tap right at the 「!」."]],
+  reelEsc:[["あと少しでした。次は、たくさんまきあげましょう","So close. Next time, reel in lots and lots."]],
+  progress:(n,g)=>[[`つれた ${n}/${g} です。あと ${g-n} 回でクリアです`,
+                     `That's ${n}/${g} caught. ${g-n} more to clear.`]],
+  ending: [["全部仕様でした。3回釣れて、クリアです","They were all features. Three catches — clear."]],
+  free:   [["ここからは自由に釣れます。魚は4種類います","From here, fish freely. There are four kinds of fish."]],
+  idle:   [["池は、今日も静かです","The pond is quiet today, too."],
+           ["水面のきらきら、きれいですね","The sparkles on the water are pretty."]],
+};
+
+/* ---------- game state (in-memory only) ---------- */
+const GOAL = 3;
+var __BMF = window.__BM || {};
+var __BMFsave = __BMF.save || { lang: "ja", sound: true, voice: true };
+let lang = __BMFsave.lang || "ja",
+    soundOn = __BMFsave.sound !== false, voiceOn = __BMFsave.voice !== false;
+let scene = "title";              // title | fish | ending
+let state = "idle";               // idle | casting | waiting | bite | reeling | showcase | escaping | clear
+let overlayOpen = false, fadeAlpha = 0;
+let collection = [], runCaptures = [], runCaught = 0, freePlay = false, cleared = false;
+let everCleared = false, celebrationPending = false, clears = 0;
+/* ---- persistent save: the prototype was in-memory only (dex reset on
+   reload). The shelf keeps the dex + clear state in bugs-fishing-v1. */
+var FISHING_SAVE_KEY = "bugs-fishing-v1";
+function fpersist() { try { localStorage.setItem(FISHING_SAVE_KEY, JSON.stringify({
+  collection: collection, runCaptures: runCaptures, runCaught: runCaught,
+  freePlay: freePlay, cleared: cleared, everCleared: everCleared,
+  celebrationPending: celebrationPending, clears: clears })); } catch (e) {} }
+function fload() { try { var raw = localStorage.getItem(FISHING_SAVE_KEY); if (!raw) return;
+  var sv = JSON.parse(raw);
+  if (Array.isArray(sv.collection)) collection = sv.collection;
+  if (Array.isArray(sv.runCaptures)) runCaptures = sv.runCaptures;
+  if (typeof sv.runCaught === "number") runCaught = sv.runCaught;
+  freePlay = sv.freePlay === true; cleared = sv.cleared === true;
+  everCleared = sv.everCleared === true; celebrationPending = sv.celebrationPending === true;
+  if (typeof sv.clears === "number") clears = sv.clears;
+  /* a cleared save re-enters as free play (same as the RPG cassette):
+     otherwise runCaught stays 3 and the fixed bug order has no 4th entry. */
+  if (cleared || everCleared || runCaught >= GOAL) freePlay = true; } catch (e) {} }
+fload();
+function markClearedFishing() {
+  everCleared = true; celebrationPending = true; clears = (clears || 0) + 1;
+  fpersist();
+  try { localStorage.removeItem("shelf-celebrated-fishing-v1"); } catch (e) {}
+  if (window.__SHELF && window.__SHELF.clearCelebratedFishing) window.__SHELF.clearCelebratedFishing();
+}
+function clearPendingFishing() { celebrationPending = false; fpersist(); }
+let castToken = 0, currentBug = "normal", currentSp = SPECIES[0];
+const L = () => UI[lang];
+const spName = sp => lang === "en" ? sp.en : sp.ja;
+const itemName = it => it.kind === "boot" ? (lang === "en" ? BOOT.en : BOOT.ja) : spName(speciesById(it.sp));
+
+/* ---------- audio: WebAudio synth SE + original BGM + TTS voice ---------- */
+let AC = null, bgmTimer = null, bgmStep = 0, bgmNext = 0;
+function audioInit() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+  if (AC && soundOn) bgmStart();
+}
+function tone(freq, dur, type, vol, slideTo, delay) {
+  if (!AC || !soundOn) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol || 0.15, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noiseBurst(dur, vol, freq) {
+  if (!AC || !soundOn) return;
+  const n = Math.floor(AC.sampleRate * dur);
+  const buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
+  const g = AC.createGain(); g.gain.value = vol || 0.12;
+  src.connect(f).connect(g).connect(AC.destination); src.start();
+}
+const SE = {
+  pop:    () => tone(520, .14, "sine", .16, 880),
+  whoosh: () => { noiseBurst(.35, .06, 1600); tone(300, .4, "sine", .06, 1100); },
+  plop:   () => { tone(340, .22, "sine", .18, 90); noiseBurst(.18, .08, 700); },
+  nibble: () => tone(740, .09, "sine", .08, 560),
+  ding:   () => { tone(1568, .3, "sine", .16); tone(2093, .36, "sine", .1, null, .06); },
+  click:  p => tone(500 + p*7, .06, "square", .045, 380 + p*7),
+  splash: () => noiseBurst(.28, .11, 850),
+  escape: () => tone(700, .3, "sine", .13, 220),
+  jingle: () => [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.3,"triangle",.14,null,i*.11)),
+  bug:    () => { tone(988,.16,"sine",.11,1318); tone(1318,.22,"sine",.09,988,.13); },
+};
+/* gentle original loop: slow pentatonic, pond-side */
+const BGM = { tempo: 92,
+  mel:  [659,0,587,523,0,587,659,0,784,0,659,587,523,0,0,0,
+         587,0,659,784,0,880,784,659,587,0,523,0,587,0,0,0],
+  bass: [131,0,0,0,98,0,0,0,110,0,0,0,98,0,0,0,
+         110,0,0,0,98,0,0,0,131,0,0,0,98,0,0,0] };
+function bgmStart() {
+  if (!AC || bgmTimer) return;
+  bgmNext = AC.currentTime + 0.1;
+  bgmTimer = setInterval(() => {
+    if (!soundOn) return;
+    const spb = 60 / BGM.tempo / 2;
+    while (bgmNext < AC.currentTime + 0.35) {
+      const i = bgmStep % BGM.mel.length, delay = Math.max(0, bgmNext - AC.currentTime);
+      if (BGM.mel[i]) tone(BGM.mel[i], .4, "triangle", .045, null, delay);
+      if (BGM.bass[i]) tone(BGM.bass[i], .55, "sine", .06, null, delay);
+      bgmNext += spb; bgmStep++;
+    }
+  }, 120);
+}
+function speak(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "en" ? "en-US" : "ja-JP";
+    u.pitch = 1.45; u.rate = 1.06; u.volume = 0.9;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- canvas setup ---------- */
+const cv = $("fishingCv"), ctx = cv.getContext("2d");
+const fishScreen = $("fishingScreen");
+let VW = 0, VH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  VW = window.innerWidth; VH = window.innerHeight;
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  layoutBubble();
+}
+window.addEventListener("resize", resize);
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w/2, h/2);
+  c.beginPath();
+  c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r);
+  c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath();
+}
+function ell(c, x, y, rx, ry, fill) {
+  c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI*2);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+}
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = clamp((n>>16)+amt,0,255), g = clamp(((n>>8)&255)+amt,0,255), b = clamp((n&255)+amt,0,255);
+  return `rgb(${r},${g},${b})`;
+}
+function starPath(c, x, y, r) {
+  c.beginPath();
+  for (let j=0;j<10;j++){
+    const a = -Math.PI/2 + j*Math.PI/5, rad = j%2===0 ? r : r*0.45;
+    const px = x+Math.cos(a)*rad, py = y+Math.sin(a)*rad;
+    j===0 ? c.moveTo(px,py) : c.lineTo(px,py);
+  }
+  c.closePath();
+}
+
+/* ---------- layout geometry ---------- */
+function geo() {
+  const portrait = VH > VW;
+  const u = clamp(Math.min(VW, VH) / 700, 0.6, 1.15);
+  const waterY = portrait ? VH*0.54 : VH*0.58;
+  const dockEndX = portrait ? VW*0.47 : VW*0.37;
+  const dockY = waterY + (portrait ? VH*0.075 : VH*0.095);
+  const slime = { x: dockEndX - 62*u, y: dockY };
+  const rodTip = { x: slime.x + 168*u, y: slime.y - 148*u };
+  return { portrait, u, waterY, dockEndX, dockY, slime, rodTip,
+    bobberHome: { x: portrait ? VW*0.60 : VW*0.56, y: waterY + VH*0.135 },
+    skyY: Math.max(VH*0.19, 120),
+    showcase: { x: portrait ? VW*0.44 : VW*0.45, y: portrait ? VH*0.38 : VH*0.42 } };
+}
+function presenterRect() {
+  let h;
+  if (scene === "title" || scene === "ending") h = VH > VW ? Math.min(VH*0.46, VW*0.8) : Math.min(VH*0.8, VW*0.44);
+  else h = VH > VW ? Math.min(VH*0.32, VW*0.46) : Math.min(VH*0.54, VW*0.32);
+  const w = h * 560 / 620;
+  return { x: VW - w - Math.max(6, VW*0.015), y: VH - h + h*0.04, w, h };
+}
+
+/* ---------- presenter Mint (same drawing as the prototype) ---------- */
+function drawPresenter(c, x, y, h, st) {
+  const u = h / 620, cx = x + 280*u;
+  const X = v => x + v*u, Y = v => y + v*u;
+  const blink = st.blink, mouth = st.mouth, expr = st.expr;
+  c.save();
+  rr(c, X(115), Y(70), 330*u, 360*u, 150*u); c.fillStyle = "#8cdcc8"; c.fill();
+  ell(c, cx, Y(170), 165*u, 130*u, "#8cdcc8");
+  /* hoodie: pastel purple (clearly clothing, not skin-tone) */
+  rr(c, X(130), Y(400), 300*u, 220*u, 70*u); c.fillStyle = "#d9c9f7"; c.fill();
+  rr(c, X(130), Y(400), 300*u, 74*u, 35*u); c.fillStyle = "#c3aef0"; c.fill();
+  ell(c, cx, Y(418), 92*u, 34*u, "#8f76cc");
+  ell(c, cx, Y(410), 74*u, 26*u, "#d0bff5");
+  c.strokeStyle = "#fff"; c.lineWidth = 9*u; c.lineCap = "round";
+  for (const sgn of [-1,1]) {
+    c.beginPath(); c.moveTo(X(280+sgn*34), Y(438)); c.lineTo(X(280+sgn*44), Y(498)); c.stroke();
+    ell(c, X(280+sgn*44), Y(504), 10*u, 10*u, "#fff");
+  }
+  rr(c, X(205), Y(552), 150*u, 62*u, 24*u); c.fillStyle = "#d0bff5"; c.fill();
+  c.lineWidth = 5*u; c.strokeStyle = "#8f76cc"; c.stroke();
+  c.fillStyle = "#ffdec8"; c.fillRect(X(248), Y(350), 64*u, 70*u);
+  ell(c, cx, Y(240), 125*u, 145*u, "#ffe8d6");
+  /* blunt bangs: straight lower edge across the forehead */
+  c.beginPath(); c.ellipse(cx, Y(172), 140*u, 128*u, 0, Math.PI, Math.PI*2);
+  c.lineTo(X(420), Y(220)); c.lineTo(X(140), Y(220)); c.closePath();
+  c.fillStyle = "#9be6d2"; c.fill();
+  c.strokeStyle = "#78cdb9"; c.lineWidth = 6*u; c.lineCap = "round";
+  c.beginPath(); c.moveTo(X(158), Y(220)); c.lineTo(X(402), Y(220)); c.stroke();
+  for (const sgn of [-1,1]) { rr(c, X(280+sgn*150-38), Y(150), 76*u, 300*u, 38*u); c.fillStyle = "#8cdcc8"; c.fill(); }
+  c.strokeStyle = "#78cdb9"; c.lineWidth = 13*u; c.lineCap = "round";
+  c.beginPath(); c.arc(X(312), Y(52), 44*u, Math.PI*1.05, Math.PI*1.95); c.stroke();
+  for (const sgn of [-1,1]) {
+    const ex = X(280+sgn*58), ey = Y(252);
+    if (blink || expr === "proud") {
+      c.strokeStyle = "#463c50"; c.lineWidth = 7*u; c.lineCap = "round";
+      c.beginPath();
+      if (expr === "proud" && !blink) c.arc(ex, ey+6*u, 26*u, Math.PI*1.08, Math.PI*1.92);
+      else c.arc(ex, ey-2*u, 26*u, Math.PI*0.08, Math.PI*0.92);
+      c.stroke();
+    } else {
+      ell(c, ex, ey, 24*u, 34*u, "#2d8c96");
+      ell(c, ex, ey+1*u, 13*u, 21*u, "#235f73");
+      ell(c, ex-1*u, ey-16*u, 8*u, 8*u, "#fff");
+      ell(c, ex+9*u, ey+13*u, 6*u, 6*u, "#bef5f0");
+      c.strokeStyle = "#463c50"; c.lineWidth = 7*u; c.lineCap = "round";
+      c.beginPath(); c.arc(ex, ey-4*u, 28*u, Math.PI*1.06, Math.PI*1.94); c.stroke();
+    }
+    const by = expr === "wow" ? 234 : 244;
+    c.strokeStyle = "#6e968c"; c.lineWidth = 6*u; c.lineCap = "round";
+    c.beginPath(); c.arc(ex, Y(by+2), 28*u, Math.PI*1.12, Math.PI*1.88); c.stroke();
+  }
+  c.strokeStyle = "#e6af96"; c.lineWidth = 5*u; c.lineCap = "round";
+  c.beginPath(); c.moveTo(cx, Y(282)); c.lineTo(X(276), Y(296)); c.stroke();
+  for (const sgn of [-1,1]) ell(c, X(280+sgn*88), Y(309), 34*u, 17*u, "rgba(255,175,185,.65)");
+  if (mouth === "open") {
+    ell(c, cx, Y(340), 26*u, 22*u, "#a5555f");
+    ell(c, cx, Y(351), 18*u, 11*u, "#f08c96");
+  } else if (mouth === "o") {
+    ell(c, cx, Y(339), 17*u, 17*u, "#a5555f");
+  } else {
+    c.strokeStyle = "#aa5f69"; c.lineWidth = 7*u; c.lineCap = "round";
+    c.beginPath(); c.arc(cx, Y(322), 34*u, Math.PI*0.12, Math.PI*0.88); c.stroke();
+  }
+  for (const sgn of [-1,1]) {
+    rr(c, X(280+sgn*128-42), Y(440), 84*u, 135*u, 40*u); c.fillStyle = "#d9c9f7"; c.fill();
+    rr(c, X(280+sgn*128-42), Y(528), 84*u, 34*u, 16*u); c.fillStyle = "#c3aef0"; c.fill();
+    ell(c, X(280+sgn*105), Y(554), 34*u, 34*u, "#ffe8d6");
+  }
+  rr(c, X(155), Y(500), 250*u, 92*u, 46*u); c.fillStyle = "#7882aa"; c.fill();
+  rr(c, X(155), Y(500), 250*u, 45*u, 30*u); c.fillStyle = "#96a0c8"; c.fill();
+  ell(c, X(212), Y(548), 20*u, 20*u, "#5a648c");
+  [[62,522,"#ff96a0"],[92,545,"#96e6be"],[62,568,"#ffe196"],[32,545,"#aacdff"]].forEach(([dx,dy,col])=>{
+    ell(c, X(280+dx), Y(dy), 13*u, 13*u, col);
+  });
+  /* two slimes on her head: mint + coral pink */
+  [[192,58,120,"#a5eece"],[362,44,96,"#ffbeb0"]].forEach(([sx,sy,ss,body])=>{
+    const bx = X(sx), by = Y(sy), r = ss*u;
+    ell(c, bx, by, r/2, r*0.42, body);
+    ell(c, bx-r*0.14, by-r*0.16, r*0.19, r*0.16, shade(body, 24));
+    for (const sgn of [-1,1]) ell(c, bx+sgn*r*0.17, by, 6*u, 9*u, "#373c46");
+    c.strokeStyle = "#5a4646"; c.lineWidth = Math.max(2,4*u); c.lineCap = "round";
+    c.beginPath(); c.arc(bx, by+r*0.06, 13*u, Math.PI*0.12, Math.PI*0.88); c.stroke();
+    c.strokeStyle = "#50aa64"; c.lineWidth = Math.max(2,5*u);
+    c.beginPath(); c.moveTo(bx, by-r*0.42); c.lineTo(bx, by-r*0.58); c.stroke();
+    ell(c, bx-8*u, by-r*0.61, 8*u, 7*u, "#82dc96");
+    ell(c, bx+8*u, by-r*0.63, 9*u, 7*u, "#a0eba9");
+  });
+  c.restore();
+}
+
+/* ---------- fish / boot / bobber drawing (original) ---------- */
+function drawDeco(c, x, y, s, deco) {
+  if (deco === "sprout") {
+    c.strokeStyle = "#50aa64"; c.lineWidth = Math.max(2.5, s*0.07); c.lineCap = "round";
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - s*0.42); c.stroke();
+    ell(c, x - s*0.22, y - s*0.46, s*0.24, s*0.19, "#78d78c");
+    ell(c, x + s*0.24, y - s*0.52, s*0.26, s*0.19, "#96e6a0");
+  } else if (deco === "flower") {
+    for (let i=0;i<5;i++){ const a=i/5*Math.PI*2 - Math.PI/2;
+      ell(c, x+Math.cos(a)*s*0.2, y-s*0.3+Math.sin(a)*s*0.18, s*0.18, s*0.18, "#fff"); }
+    ell(c, x, y-s*0.3, s*0.15, s*0.15, "#ffc85a");
+  } else if (deco === "star") {
+    starPath(c, x, y - s*0.34, s*0.3); c.fillStyle = "#ffd75a"; c.fill();
+    c.strokeStyle = "#e6aa3c"; c.lineWidth = Math.max(1.5, s*0.035); c.stroke();
+  } else if (deco === "drop") {
+    c.beginPath(); c.moveTo(x, y - s*0.72);
+    c.quadraticCurveTo(x+s*0.24, y-s*0.34, x+s*0.19, y-s*0.2);
+    c.quadraticCurveTo(x+s*0.1, y-s*0.05, x, y-s*0.05);
+    c.quadraticCurveTo(x-s*0.1, y-s*0.05, x-s*0.19, y-s*0.2);
+    c.quadraticCurveTo(x-s*0.24, y-s*0.34, x, y-s*0.72);
+    c.fillStyle = "#8fd0f5"; c.fill();
+    ell(c, x-s*0.07, y-s*0.26, s*0.05, s*0.09, "rgba(255,255,255,.75)");
+  }
+}
+/* size = body length. dir: 1 faces right, -1 faces left. rot in radians. */
+function drawFish(c, cx, cy, size, sp, dir, rot, expr, t, shadow) {
+  const s = size;
+  c.save(); c.translate(cx, cy); c.rotate(rot || 0); c.scale(dir || 1, 1);
+  const wig = REDUCED ? 0 : Math.sin((t||0)*7) * 0.14;
+  const body = shadow ? "rgba(38,92,104,.55)" : sp.body;
+  const accent = shadow ? "rgba(38,92,104,.55)" : sp.accent;
+  /* tail fin */
+  c.save(); c.translate(-s*0.42, 0); c.rotate(wig);
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.quadraticCurveTo(-s*0.3, -s*0.3, -s*0.34, -s*0.34);
+  c.quadraticCurveTo(-s*0.2, 0, -s*0.34, s*0.34);
+  c.quadraticCurveTo(-s*0.3, s*0.3, 0, 0);
+  c.fillStyle = accent; c.fill(); c.restore();
+  /* dorsal fin */
+  c.beginPath();
+  c.moveTo(-s*0.18, -s*0.26);
+  c.quadraticCurveTo(s*0.02, -s*0.52, s*0.24, -s*0.24);
+  c.quadraticCurveTo(s*0.02, -s*0.16, -s*0.18, -s*0.26);
+  c.fillStyle = accent; c.fill();
+  /* body */
+  ell(c, 0, 0, s*0.5, s*0.34, body);
+  if (!shadow) {
+    c.save(); c.beginPath(); c.ellipse(0, 0, s*0.5, s*0.34, 0, 0, Math.PI*2); c.clip();
+    ell(c, s*0.08, s*0.24, s*0.42, s*0.24, sp.belly);
+    ell(c, s*0.2, -s*0.18, s*0.3, s*0.18, shade(sp.body, 22));
+    c.strokeStyle = sp.accent; c.lineWidth = s*0.055; c.lineCap = "round";
+    [-0.16, 0.02].forEach(fx => {
+      c.beginPath(); c.arc(s*fx, 0, s*0.3, -0.9, 0.9); c.stroke();
+    });
+    c.restore();
+    /* pectoral fin */
+    c.save(); c.translate(s*0.12, s*0.14); c.rotate(0.5 + wig*0.7);
+    ell(c, 0, s*0.1, s*0.09, s*0.17, sp.accent); c.restore();
+    drawDeco(c, s*0.05, -s*0.34, s*0.62, sp.deco);
+    /* eye + cheek + mouth */
+    const ex = s*0.3, ey = -s*0.07;
+    if (expr === "happyClosed") {
+      c.strokeStyle = "#3c323c"; c.lineWidth = Math.max(2.5, s*0.035); c.lineCap = "round";
+      c.beginPath(); c.arc(ex, ey+s*0.03, s*0.085, Math.PI*1.08, Math.PI*1.92); c.stroke();
+    } else {
+      ell(c, ex, ey, s*0.075, s*0.1, "#373042");
+      ell(c, ex-s*0.02, ey-s*0.04, s*0.028, s*0.032, "#fff");
+    }
+    ell(c, s*0.36, s*0.1, s*0.09, s*0.055, "rgba(255,170,180,.65)");
+    c.strokeStyle = "#5a3c46"; c.lineWidth = Math.max(2.5, s*0.032); c.lineCap = "round";
+    if (expr === "wow") ell(c, s*0.44, s*0.08, s*0.055, s*0.065, "#96505a");
+    else { c.beginPath(); c.arc(s*0.4, s*0.03, s*0.09, Math.PI*0.15, Math.PI*0.75); c.stroke(); }
+  }
+  c.restore();
+}
+function drawBoot(c, cx, cy, size, rot) {
+  const s = size;
+  c.save(); c.translate(cx, cy); c.rotate(rot || 0);
+  /* leg + foot: one rounded path, toe to the right */
+  c.beginPath();
+  c.moveTo(-s*0.3, -s*0.62);
+  c.lineTo(s*0.08, -s*0.62);
+  c.quadraticCurveTo(s*0.14, -s*0.62, s*0.14, -s*0.5);
+  c.lineTo(s*0.14, s*0.18);
+  c.quadraticCurveTo(s*0.14, s*0.34, s*0.34, s*0.38);
+  c.quadraticCurveTo(s*0.62, s*0.44, s*0.62, s*0.58);
+  c.quadraticCurveTo(s*0.62, s*0.7, s*0.48, s*0.7);
+  c.lineTo(-s*0.3, s*0.7);
+  c.quadraticCurveTo(-s*0.4, s*0.7, -s*0.4, s*0.58);
+  c.lineTo(-s*0.4, -s*0.5);
+  c.quadraticCurveTo(-s*0.4, -s*0.62, -s*0.3, -s*0.62);
+  c.closePath();
+  c.fillStyle = "#5fb8a6"; c.fill();
+  c.lineWidth = Math.max(2, s*0.035); c.strokeStyle = "#3f8a7a"; c.stroke();
+  /* cuff */
+  rr(c, -s*0.44, -s*0.72, s*0.62, s*0.2, s*0.08);
+  c.fillStyle = "#8fd8c8"; c.fill();
+  c.lineWidth = Math.max(2, s*0.03); c.strokeStyle = "#3f8a7a"; c.stroke();
+  /* sole */
+  rr(c, -s*0.42, s*0.58, s*1.08, s*0.16, s*0.07);
+  c.fillStyle = "#fff3d9"; c.fill();
+  c.lineWidth = Math.max(2, s*0.03); c.strokeStyle = "#d8b98a"; c.stroke();
+  /* star patch + highlight */
+  starPath(c, -s*0.13, -s*0.12, s*0.17); c.fillStyle = "#ffd75a"; c.fill();
+  c.strokeStyle = "#e6aa3c"; c.lineWidth = Math.max(1.5, s*0.025); c.stroke();
+  ell(c, -s*0.26, s*0.12, s*0.06, s*0.3, "rgba(255,255,255,.4)");
+  c.restore();
+}
+function drawBobber(c, x, y, s, tilt) {
+  c.save(); c.translate(x, y); c.rotate(tilt || 0);
+  c.strokeStyle = "#8a6a4a"; c.lineWidth = Math.max(2, s*0.14); c.lineCap = "round";
+  c.beginPath(); c.moveTo(0, -s*1.5); c.lineTo(0, s*0.7); c.stroke();
+  ell(c, 0, -s*1.55, s*0.22, s*0.22, "#f08c7d");
+  c.save();
+  c.beginPath(); c.ellipse(0, 0, s*0.62, s*0.85, 0, 0, Math.PI*2); c.clip();
+  c.fillStyle = "#ffffff"; c.fillRect(-s, -s, s*2, s*2);
+  c.fillStyle = "#f08c7d"; c.fillRect(-s, -s, s*2, s*0.95);
+  c.restore();
+  c.beginPath(); c.ellipse(0, 0, s*0.62, s*0.85, 0, 0, Math.PI*2);
+  c.lineWidth = Math.max(1.5, s*0.09); c.strokeStyle = "rgba(120,90,80,.45)"; c.stroke();
+  ell(c, -s*0.24, -s*0.34, s*0.15, s*0.26, "rgba(255,255,255,.8)");
+  c.restore();
+}
+
+/* ---------- particles / floaters / tweens ---------- */
+const particles = [], floaters = [], tweens = [], ripples = [];
+function tween(dur, fn) { return new Promise(res => tweens.push({ t: 0, dur, fn, res })); }
+function wait(ms) {
+  return new Promise(res => {
+    let el = 0, last = performance.now();
+    const iv = setInterval(() => {
+      const now = performance.now();
+      if (!overlayOpen) el += now - last;
+      last = now;
+      if (el >= ms) { clearInterval(iv); res(); }
+    }, 50);
+  });
+}
+function stepTweens(dt) {
+  if (overlayOpen) return;
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i]; tw.t += dt;
+    tw.fn(ease(tw.t / tw.dur));
+    if (tw.t >= tw.dur) { tweens.splice(i, 1); tw.res(); }
+  }
+}
+function sparkles(x, y, n, colors, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = rand(30, spread || 150);
+    particles.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 40,
+      life: 0, max: rand(.7, 1.3), r: rand(4, 9), color: pick(colors), shape: "circle" });
+  }
+}
+function starBurst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI/2 + (i/(n-1) - .5) * 1.9;
+    particles.push({ x, y, vx: Math.cos(a)*rand(90,190), vy: Math.sin(a)*rand(90,190),
+      life: 0, max: rand(1.1, 1.7), r: rand(13, 24), color: "#ffd75a", shape: "star", rot: rand(0,3) });
+  }
+}
+function splash(x, y, n) {
+  for (let i = 0; i < (n || 16); i++) {
+    particles.push({ x: x + rand(-16,16), y, vx: rand(-70,70), vy: rand(-190,-60),
+      life: 0, max: rand(.45,.8), r: rand(3,7), color: pick(["#ffffff","#c2ecfa","#a5dcf2"]),
+      shape: "drop", grav: 520 });
+  }
+  ripples.push({ x, y: y + 4, life: 0, max: 1.4, r0: 10, r1: 74 });
+}
+function floater(x, y, text, color, size) {
+  floaters.push({ x, y, text, color, size: size || 44, life: 0, max: 1.7 });
+}
+
+/* ---------- presenter speech ---------- */
+const bubble = $("fishingBubble");
+const presenter = { expr: "happy", speakingUntil: 0, bubbleToken: 0, lastPair: null };
+function layoutBubble() {
+  if (!VW) return;
+  const p = presenterRect();
+  bubble.style.right = Math.max(8, VW - (p.x + p.w*0.78)) + "px";
+  bubble.style.bottom = Math.max(8, VH - p.y + 4) + "px";
+}
+function say(key, expr) {
+  const v = LINES[key];
+  const pair = typeof v === "function" ? v : pick(v);
+  sayPair(pair, expr);
+}
+function sayPair(pair, expr) {
+  const text = lang === "en" ? pair[1] : pair[0];
+  presenter.expr = expr || "happy";
+  presenter.lastPair = pair;
+  bubble.textContent = text;
+  bubble.classList.add("show");
+  layoutBubble();
+  const dur = clamp(text.length * 95, 1900, 5600);
+  presenter.speakingUntil = performance.now() + Math.min(dur, 3800);
+  const token = ++presenter.bubbleToken;
+  setTimeout(() => {
+    if (presenter.bubbleToken === token) {
+      bubble.classList.remove("show");
+      if (presenter.expr !== "proud") presenter.expr = "happy";
+    }
+  }, dur + 1400);
+  speak(text);
+}
+function showBanner(text, ms) {
+  const bn = $("fishingBanner"); bn.textContent = text; bn.classList.add("show");
+  setTimeout(() => bn.classList.remove("show"), ms || 2400);
+}
+async function fadeSwap(fn) {
+  await tween(.32, k => fadeAlpha = k);
+  fn();
+  await tween(.38, k => fadeAlpha = 1-k);
+  fadeAlpha = 0;
+}
+
+/* ---------- fishing entities ---------- */
+const bobber = { x: 0, y: 0, visible: true, dip: 0, tilt: 0, inSky: false };
+const shadow = { active: false, x: 0, y: 0, dir: -1, size: 120 };
+const catchFish = { active: false, x: 0, y: 0, dir: -1, rot: 0, expr: "wow", kind: "fish" };
+let rodBend = 0, rodSwing = 0, reelProgress = 0, reelTimer = 0, biteDeadline = 0;
+let showcaseItem = null, showcaseRot = 0, ambientFish = [];
+function resetEntities() {
+  const g = geo();
+  bobber.x = g.rodTip.x + 6; bobber.y = g.rodTip.y + 34*g.u;
+  bobber.visible = true; bobber.dip = 0; bobber.inSky = false;
+  shadow.active = false; catchFish.active = false; showcaseItem = null;
+  rodBend = 0; rodSwing = 0;
+}
+
+/* ---------- scene drawing ---------- */
+function drawTree(x, baseY, s) {
+  ctx.fillStyle = "#96694b";
+  rr(ctx, x-15*s, baseY-150*s, 30*s, 190*s, 14*s); ctx.fill();
+  [[0,-235,105],[-80,-180,75],[80,-180,75],[0,-160,90]].forEach(([dx,dy,r])=>
+    ell(ctx, x+dx*s, baseY+dy*s, r*s, r*s, "#56b26e"));
+  [[-35,-255,42],[45,-215,36]].forEach(([dx,dy,r])=>
+    ell(ctx, x+dx*s, baseY+dy*s, r*s, r*s, "#78cd87"));
+  [[-60,-190],[30,-260],[75,-165],[-15,-150]].forEach(([dx,dy])=>
+    ell(ctx, x+dx*s, baseY+dy*s, 11*s, 11*s, "#ff96a0"));
+}
+function drawReeds(x, baseY, s, t, n) {
+  ctx.strokeStyle = "#4da35e"; ctx.lineWidth = Math.max(2.5, 4*s); ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const dx = (i - n/2) * 13*s + Math.sin(i*7.3)*5*s;
+    const hgt = (64 + (i%4)*17) * s;
+    const sway = REDUCED ? 0 : Math.sin(t*1.4 + i*1.7 + x*0.01) * 5*s;
+    ctx.beginPath(); ctx.moveTo(x+dx, baseY);
+    ctx.quadraticCurveTo(x+dx+sway*0.4, baseY-hgt*0.6, x+dx+sway, baseY-hgt);
+    ctx.stroke();
+    if (i % 3 === 1) ell(ctx, x+dx+sway, baseY-hgt-6*s, 5*s, 13*s, "#b98a5a");
+  }
+}
+function drawScene(t) {
+  const g = geo(), u = g.u;
+  /* sky */
+  const sky = ctx.createLinearGradient(0, 0, 0, g.waterY);
+  sky.addColorStop(0, "#a8e0f5"); sky.addColorStop(1, "#e8f8ee");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, VW, g.waterY + 2);
+  const sunX = g.portrait ? VW*0.7 : VW*0.66, sunY = g.portrait ? VH*0.085 : VH*0.13;
+  ell(ctx, sunX, sunY, 46*u+18, 46*u+18, "#fff0aa");
+  ell(ctx, sunX, sunY, 33*u+12, 33*u+12, "#fff8c8");
+  [[0.16,0.11,1],[0.44,0.07,.7]].forEach(([fx,fy,s])=>{
+    const cx = REDUCED ? fx*VW : ((fx*VW + t*7*s) % (VW+360)) - 180, cy = fy*VH;
+    [[-70,8,46],[0,-12,62],[74,10,48],[0,20,66]].forEach(([dx,dy,r])=>
+      ell(ctx, cx+dx*s*u, cy+dy*s*u, r*s*u, r*0.62*s*u, "rgba(255,255,255,.88)"));
+  });
+  /* far hills + trees */
+  ell(ctx, VW*0.1, g.waterY + 6, VW*0.34, VH*0.16, "#96d696");
+  ell(ctx, VW*0.92, g.waterY + 6, VW*0.36, VH*0.17, "#8ac592");
+  drawTree(VW*0.045, g.waterY + VH*0.02, u*0.72);
+  drawTree(VW*0.985, g.waterY + VH*0.01, u*0.6);
+  /* pond */
+  const pond = ctx.createLinearGradient(0, g.waterY, 0, VH);
+  pond.addColorStop(0, "#a5dcf2"); pond.addColorStop(0.35, "#8fd0ec"); pond.addColorStop(1, "#6fb8dd");
+  ctx.fillStyle = pond; ctx.fillRect(0, g.waterY, VW, VH - g.waterY);
+  ell(ctx, VW*0.5, g.waterY + VH*0.1, VW*0.42, VH*0.09, "rgba(255,255,255,.28)");
+  /* gentle sparkle lines */
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  for (let i = 0; i < 9; i++) {
+    const fx = ((i*0.173 + 0.06) % 1) * VW;
+    const fy = g.waterY + VH*(0.07 + (i%4)*0.09);
+    const wob = REDUCED ? 0 : Math.sin(t*1.8 + i*2.1) * 8;
+    ctx.beginPath(); ctx.moveTo(fx + wob, fy); ctx.lineTo(fx + wob + 34*u, fy); ctx.stroke();
+  }
+  /* lily pads */
+  [[0.24,0.16],[0.8,0.2],[0.68,0.34]].forEach(([fx,fy],i)=>{
+    const x = fx*VW, y = g.waterY + fy*VH;
+    ell(ctx, x, y, 42*u, 13*u, "#6fbc74");
+    ell(ctx, x-6*u, y-2*u, 34*u, 10*u, "#7fc982");
+    if (i === 1) { ell(ctx, x+14*u, y-8*u, 10*u, 8*u, "#ffcde1"); ell(ctx, x+14*u, y-9*u, 5*u, 4*u, "#fff0aa"); }
+  });
+  /* ripples */
+  for (let i = ripples.length-1; i >= 0; i--) {
+    const r = ripples[i];
+    const k = r.life / r.max;
+    ctx.beginPath();
+    ctx.ellipse(r.x, r.y, lerp(r.r0, r.r1, k), lerp(r.r0, r.r1, k)*0.34, 0, 0, Math.PI*2);
+    ctx.strokeStyle = `rgba(255,255,255,${0.75*(1-k)})`; ctx.lineWidth = 3; ctx.stroke();
+  }
+  /* ambient fish shadows on title / idle */
+  if (scene === "title" || state === "idle") {
+    ambientFish.forEach((f, i) => {
+      const fx = VW*(0.3 + 0.45*((t*f.speed + f.off) % 1));
+      const fy = g.waterY + VH*f.depth + (REDUCED ? 0 : Math.sin(t*1.6 + i*2)*6);
+      ctx.save(); ctx.globalAlpha = 0.5;
+      drawFish(ctx, fx, fy, 92*u, SPECIES[i % 4], 1, 0, "happy", t, true);
+      ctx.restore();
+    });
+  }
+  /* the approaching shadow (or sky fish) */
+  if (shadow.active) {
+    if (bobber.inSky) {
+      drawFish(ctx, shadow.x, shadow.y, shadow.size, currentSp, shadow.dir,
+               Math.sin(t*3)*0.12, "happy", t, false);
+      /* little bubbles trailing through the air */
+      for (let i = 1; i <= 3; i++)
+        ell(ctx, shadow.x - shadow.dir*i*26*u, shadow.y + Math.sin(t*4+i)*7,
+            (8-i*1.6)*u, (8-i*1.6)*u, "rgba(255,255,255,.55)");
+    } else {
+      drawFish(ctx, shadow.x, shadow.y, shadow.size, currentSp, shadow.dir, 0, "happy", t, true);
+    }
+  }
+  /* dock */
+  const dockTop = g.dockY;
+  ctx.fillStyle = "#8a6248";
+  [0.06, 0.2, 0.33].forEach(fx => {
+    const px = Math.min(fx*VW, g.dockEndX - 26*u);
+    rr(ctx, px, dockTop, 20*u, VH - dockTop, 8*u); ctx.fill();
+  });
+  rr(ctx, g.dockEndX - 24*u, dockTop, 22*u, VH - dockTop, 8*u); ctx.fill();
+  const plankH = 26*u;
+  rr(ctx, -10, dockTop - plankH, g.dockEndX + 24*u, plankH, 10*u);
+  ctx.fillStyle = "#c49a6c"; ctx.fill();
+  ctx.strokeStyle = "rgba(138,98,72,.65)"; ctx.lineWidth = 2.5;
+  for (let x = 34*u; x < g.dockEndX; x += 52*u) {
+    ctx.beginPath(); ctx.moveTo(x, dockTop - plankH + 3); ctx.lineTo(x, dockTop - 3); ctx.stroke();
+  }
+  rr(ctx, -10, dockTop - plankH, g.dockEndX + 24*u, 8*u, 4*u);
+  ctx.fillStyle = "rgba(255,240,210,.7)"; ctx.fill();
+  /* bucket on the dock */
+  const bx = g.dockEndX - 150*u, by = dockTop - plankH;
+  ctx.beginPath();
+  ctx.moveTo(bx - 26*u, by - 44*u); ctx.lineTo(bx + 26*u, by - 44*u);
+  ctx.lineTo(bx + 20*u, by); ctx.lineTo(bx - 20*u, by); ctx.closePath();
+  ctx.fillStyle = "#8fd8c8"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#4fae8f"; ctx.stroke();
+  ell(ctx, bx, by - 44*u, 26*u, 7*u, "#c2ecfa");
+  starPath(ctx, bx, by - 22*u, 11*u); ctx.fillStyle = "#ffd75a"; ctx.fill();
+  drawReeds(VW*0.02, VH*0.99, u, t, 7);
+  drawReeds(VW*0.97, g.waterY + VH*0.3, u*0.85, t, 6);
+  drawSlimeAndRod(t, g);
+  /* line + bobber / caught fish */
+  const tip = rodTipNow(g);
+  if (catchFish.active) {
+    ctx.strokeStyle = "rgba(90,110,120,.85)"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+    ctx.lineTo(catchFish.x + catchFish.dir*catchFishSize(g)*0.42, catchFish.y - catchFishSize(g)*0.1);
+    ctx.stroke();
+    if (catchFish.kind === "boot")
+      drawBoot(ctx, catchFish.x, catchFish.y, catchFishSize(g)*0.95, catchFish.rot);
+    else
+      drawFish(ctx, catchFish.x, catchFish.y, catchFishSize(g), currentSp,
+               catchFish.dir, catchFish.rot, catchFish.expr, t, false);
+  } else if (bobber.visible) {
+    const bobY = bobber.y + bobber.dip + (state === "waiting" && !bobber.inSky && !REDUCED ? Math.sin(t*2.6)*3 : 0);
+    ctx.strokeStyle = "rgba(90,110,120,.8)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+    const sag = state === "bite" ? 4 : Math.max(10, Math.hypot(bobber.x-tip.x, bobY-tip.y)*0.12);
+    ctx.quadraticCurveTo((tip.x+bobber.x)/2, Math.max(tip.y, bobY) + sag, bobber.x, bobY - 16*u);
+    ctx.stroke();
+    if (!bobber.inSky && (state === "waiting" || state === "bite"))
+      ell(ctx, bobber.x, bobY + 14*u, 26*u, 7*u, "rgba(255,255,255,.4)");
+    drawBobber(ctx, bobber.x, bobY, 17*u, bobber.tilt + (REDUCED ? 0 : Math.sin(t*2.2)*0.06));
+  }
+  /* showcase glow + item */
+  if (showcaseItem) {
+    const sc = g.showcase, R = Math.min(VW, VH)*0.21;
+    const glow = ctx.createRadialGradient(sc.x, sc.y, R*0.2, sc.x, sc.y, R*1.25);
+    glow.addColorStop(0, "rgba(255,248,200,.85)"); glow.addColorStop(1, "rgba(255,248,200,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, R*1.25, 0, Math.PI*2); ctx.fill();
+    const bob = REDUCED ? 0 : Math.sin(t*2.4)*7;
+    /* the catch hangs from the line */
+    const tip2 = rodTipNow(g);
+    const attach = showcaseItem.kind === "boot"
+      ? { x: sc.x - R*0.14, y: sc.y + bob - R*0.72 }
+      : { x: sc.x + Math.sin(showcaseRot) * R*0.55, y: sc.y + bob - Math.cos(showcaseRot) * R*0.55 };
+    ctx.strokeStyle = "rgba(90,110,120,.85)"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(tip2.x, tip2.y); ctx.lineTo(attach.x, attach.y); ctx.stroke();
+    if (showcaseItem.kind === "boot")
+      drawBoot(ctx, sc.x, sc.y + bob, R*1.05, Math.sin(t*1.8)*0.1);
+    else
+      drawFish(ctx, sc.x, sc.y + bob, R*1.7, speciesById(showcaseItem.sp), 1,
+               showcaseRot, "happyClosed", t, false);
+  }
+}
+function catchFishSize(g) { return Math.min(VW, VH) * 0.24; }
+function rodTipNow(g) {
+  const bend = rodBend * 34 * g.u;
+  return { x: g.rodTip.x - bend*0.4 - rodSwing*40*g.u,
+           y: g.rodTip.y + bend - Math.abs(rodSwing)*46*g.u };
+}
+function drawSlimeAndRod(t, g) {
+  const u = g.u, sx = g.slime.x, sy = g.slime.y - 26*u;
+  const bob = REDUCED ? 0 : Math.sin(t*2.4)*2.5;
+  ell(ctx, sx, sy + 44*u, 46*u, 11*u, "rgba(40,90,60,.22)");
+  /* body */
+  ell(ctx, sx, sy + bob, 52*u, 46*u, "#a5eece");
+  ell(ctx, sx - 16*u, sy - 18*u + bob, 26*u, 20*u, "#c8f7de");
+  /* sprout */
+  ctx.strokeStyle = "#50aa64"; ctx.lineWidth = 5*u; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(sx, sy - 44*u + bob); ctx.lineTo(sx, sy - 62*u + bob); ctx.stroke();
+  ell(ctx, sx - 11*u, sy - 66*u + bob, 12*u, 9*u, "#78d78c");
+  ell(ctx, sx + 12*u, sy - 69*u + bob, 13*u, 9*u, "#96e6a0");
+  /* face, looking at the bobber */
+  const look = clamp((bobber.x - sx) / 400, -1, 1) * 5*u;
+  for (const sgn of [-1,1]) {
+    ell(ctx, sx + sgn*19*u + look, sy - 4*u + bob, 6*u, 9*u, "#373c46");
+    ell(ctx, sx + sgn*19*u + look - 2*u, sy - 8*u + bob, 2.4*u, 2.8*u, "#fff");
+  }
+  ell(ctx, sx - 34*u, sy + 12*u + bob, 11*u, 7*u, "rgba(255,170,180,.65)");
+  ell(ctx, sx + 34*u, sy + 12*u + bob, 11*u, 7*u, "rgba(255,170,180,.65)");
+  ctx.strokeStyle = "#5a4646"; ctx.lineWidth = 3.4*u; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(sx + look, sy + 8*u + bob, 11*u, Math.PI*0.12, Math.PI*0.88); ctx.stroke();
+  /* rod: handle in front of the slime, bending toward the tip */
+  const tip = rodTipNow(g);
+  const hx = sx + 34*u, hy = sy + 22*u + bob;
+  ctx.strokeStyle = "#8a6248"; ctx.lineWidth = 9*u; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(hx - 26*u, hy + 20*u); ctx.lineTo(hx + 16*u, hy - 14*u); ctx.stroke();
+  ctx.strokeStyle = "#b98a5a"; ctx.lineWidth = 5.5*u;
+  ctx.beginPath(); ctx.moveTo(hx + 10*u, hy - 10*u);
+  ctx.quadraticCurveTo((hx + tip.x)/2, (hy + tip.y)/2 - 14*u - rodBend*10*u, tip.x, tip.y);
+  ctx.stroke();
+  ell(ctx, hx + 4*u, hy + 8*u, 11*u, 11*u, "#7882aa");
+  ell(ctx, hx + 4*u, hy + 8*u, 5*u, 5*u, "#c8cee8");
+  ell(ctx, hx + 26*u, hy - 4*u + bob*0.4, 13*u, 11*u, "#a5eece");
+}
+function drawPresenterLayer(t) {
+  const p = presenterRect();
+  const bob = REDUCED ? 0 : Math.sin(t*2.2)*5;
+  ctx.save();
+  rr(ctx, p.x + p.w*0.03, p.y - 10 + bob*0.4, p.w*0.94, p.h + 16, 36);
+  ctx.fillStyle = "rgba(255,255,255,.30)"; ctx.fill();
+  ctx.restore();
+  const now = performance.now();
+  const speaking = now < presenter.speakingUntil;
+  const mouth = speaking ? (Math.floor(now/140) % 2 === 0 ? "open" : "smile")
+              : presenter.expr === "wow" ? "o" : "smile";
+  drawPresenter(ctx, p.x, p.y + bob, p.h, {
+    blink: (t % 3.4) < 0.13, mouth, expr: presenter.expr,
+  });
+}
+
+/* ---------- controls / counts ---------- */
+function refreshControls() {
+  $("fishingControls").classList.toggle("hidden", scene !== "fish");
+  const btn = $("fishingActionBtn"), hint = $("fishingHint");
+  $("fishingReelPanel").classList.toggle("hidden", state !== "reeling");
+  btn.classList.remove("bite", "reel", "suggest");
+  if (state === "idle") {
+    btn.textContent = "🎣 " + L().cast; btn.disabled = false; hint.textContent = L().hintIdle;
+  } else if (state === "waiting") {
+    btn.textContent = "👀 " + L().waiting; btn.disabled = true; hint.textContent = L().hintWait;
+  } else if (state === "bite") {
+    btn.textContent = "❗ " + L().bite; btn.disabled = false;
+    btn.classList.add("bite", "suggest"); hint.textContent = L().hintBite;
+  } else if (state === "reeling") {
+    btn.textContent = "🌀 " + L().reel; btn.disabled = false;
+    btn.classList.add("reel"); hint.textContent = L().hintReel;
+  } else {
+    btn.textContent = "🎣 " + L().busy; btn.disabled = true; hint.textContent = L().hintBusy;
+  }
+}
+function setState(s) { state = s; refreshControls(); }
+function setScene(s) {
+  scene = s;
+  $("fishingTitleWrap").classList.toggle("hidden", s !== "title");
+  refreshControls(); layoutBubble();
+}
+function updateCounts() {
+  $("fishingColCount").textContent = collection.length;
+  $("fishingGoalPill").textContent = freePlay ? L().goalFree : L().goal(runCaught, GOAL);
+}
+function updateReelBars() {
+  $("fishingReelLab").textContent = L().reelLab + " " + Math.round(clamp(reelProgress, 0, 100)) + "%";
+  $("fishingReelFill").style.width = clamp(reelProgress, 0, 100) + "%";
+  $("fishingEscFill").style.width = clamp(reelTimer / 12 * 100, 0, 100) + "%";
+}
+
+/* ---------- fishing sequence ---------- */
+const alive = id => id === castToken;
+async function doCast() {
+  if (scene !== "fish" || state !== "idle" || overlayOpen) return;
+  audioInit();
+  const id = ++castToken;
+  const g = geo();
+  currentBug = freePlay ? "normal" : ["sky", "boot", "spin"][runCaught];
+  currentSp = currentBug === "sky" ? speciesById("soraru")
+            : currentBug === "spin" ? speciesById("aomi")
+            : pick(SPECIES);
+  setState("casting");
+  SE.whoosh();
+  const x0 = bobber.x, y0 = bobber.y;
+  const tx = g.bobberHome.x + rand(-24, 24), ty = g.bobberHome.y + rand(-8, 10);
+  bobber.inSky = false; bobber.dip = 0;
+  await tween(1.05, k => {
+    bobber.x = lerp(x0, tx, k);
+    bobber.y = lerp(y0, ty, k) - Math.sin(k*Math.PI) * 190 * g.u;
+    rodSwing = Math.sin(k*Math.PI) * 0.9;
+  });
+  rodSwing = 0;
+  if (!alive(id)) return;
+  bobber.x = tx; bobber.y = ty;
+  SE.plop(); splash(tx, ty + 12*g.u, 18);
+  setState("waiting");
+  if (currentBug === "sky") {
+    await wait(1000); if (!alive(id)) return;
+    /* BUG 1: the bobber floats up into the sky, the fish swims up after it */
+    SE.bug(); say("bugSky", "wow");
+    bobber.inSky = true;
+    const rise = tween(2.7, k => {
+      bobber.y = lerp(ty, g.skyY, k);
+      bobber.x = tx + Math.sin(k*Math.PI*2.2) * 26 * g.u;
+      if (Math.random() < 0.35)
+        sparkles(bobber.x + rand(-14,14), bobber.y + 16*g.u, 1, ["#fff0aa","#ffffff"], 26);
+    });
+    await wait(1150); if (!alive(id)) return;
+    shadow.active = true; shadow.dir = 1; shadow.size = 118*g.u;
+    shadow.x = tx - 60*g.u; shadow.y = ty + 30*g.u;
+    SE.splash(); splash(shadow.x, ty + 12*g.u, 22);
+    const sx0 = shadow.x, sy0 = shadow.y;
+    await tween(1.5, k => {
+      shadow.x = lerp(sx0, bobber.x - 95*g.u, k);
+      shadow.y = lerp(sy0, g.skyY + 44*g.u, k) - Math.sin(k*Math.PI) * 60 * g.u;
+    });
+    await rise; if (!alive(id)) return;
+    /* the fish swims circles around the sky bobber, then bites */
+    const a0 = Math.atan2(shadow.y - bobber.y, shadow.x - bobber.x);
+    await tween(4.2, k => {
+      const a = a0 + k * Math.PI * 2.6;
+      const r = lerp(120, 58, k) * g.u;
+      shadow.x = bobber.x + Math.cos(a) * r;
+      shadow.y = bobber.y + Math.sin(a) * r * 0.62;
+      shadow.dir = Math.cos(a + Math.PI/2) >= 0 ? 1 : -1;
+    });
+    if (!alive(id)) return;
+    await nibble(id, true);
+  } else {
+    /* a fish shadow swims in from the right */
+    shadow.active = true; shadow.dir = -1; shadow.size = 122*g.u;
+    shadow.x = Math.min(VW*0.82, tx + VW*0.3); shadow.y = ty + VH*0.17;
+    const sx0 = shadow.x, sy0 = shadow.y;
+    await tween(rand(4.4, 5.4), k => {
+      shadow.x = lerp(sx0, tx + 62*g.u, k);
+      shadow.y = lerp(sy0, ty + 30*g.u, k) + Math.sin(k*Math.PI*5) * 16 * g.u;
+      if (Math.random() < 0.12) ripples.push({ x: shadow.x, y: shadow.y - 18*g.u, life: 0, max: 1.2, r0: 8, r1: 44 });
+    });
+    if (!alive(id)) return;
+    await nibble(id, false);
+  }
+  if (!alive(id) || state !== "waiting") return;
+  startBite(id);
+}
+async function nibble(id, inSky) {
+  const g = geo();
+  for (let i = 0; i < 2; i++) {
+    SE.nibble();
+    if (!inSky) ripples.push({ x: bobber.x, y: bobber.y + 14*g.u, life: 0, max: 1.1, r0: 8, r1: 52 });
+    await tween(.32, k => bobber.dip = Math.sin(k*Math.PI) * 9);
+    bobber.dip = 0;
+    await wait(820);
+    if (!alive(id)) return;
+  }
+}
+function startBite(id) {
+  setState("bite");
+  SE.ding();
+  floater(bobber.x, bobber.y - 64*geo().u, "！", "#e8876b", 76);
+  sparkles(bobber.x, bobber.y - 20, 10, ["#fff0aa","#ffffff"], 90);
+  tween(.18, k => bobber.dip = 22*k);
+  rodBend = 0.75;
+  biteDeadline = performance.now() + 1700;
+}
+async function missBite() {
+  const id = castToken, g = geo();
+  setState("escaping");
+  SE.escape();
+  bobber.dip = 0; rodBend = 0;
+  const sx0 = shadow.x, sy0 = shadow.y;
+  const awayX = VW + 160, awayY = bobber.inSky ? g.skyY - 60 : sy0 + VH*0.12;
+  const dart = tween(.85, k => {
+    shadow.x = lerp(sx0, awayX, k*k);
+    shadow.y = lerp(sy0, awayY, k);
+    shadow.dir = 1;
+  });
+  await wait(420); if (!alive(id)) return;
+  say("missed", "wow");
+  await dart; if (!alive(id)) return;
+  shadow.active = false;
+  await reelBobberHome(id);
+  if (alive(id)) setState("idle");
+}
+async function reelBobberHome(id) {
+  const g = geo(), x0 = bobber.x, y0 = bobber.y;
+  const tip = rodTipNow(g);
+  await tween(.8, k => {
+    bobber.x = lerp(x0, tip.x + 6, k);
+    bobber.y = lerp(y0, tip.y + 34*g.u, k) - Math.sin(k*Math.PI) * 40 * g.u;
+  });
+  bobber.inSky = false; bobber.dip = 0;
+}
+let reelStart = { x: 0, y: 0 }, reelEnd = { x: 0, y: 0 };
+function hook() {
+  if (state !== "bite" || overlayOpen) return;
+  const g = geo();
+  shadow.active = false;
+  catchFish.active = true;
+  catchFish.kind = currentBug === "boot" ? "boot" : "fish";
+  catchFish.x = bobber.x; catchFish.y = bobber.y + (bobber.inSky ? 30*g.u : 16*g.u);
+  catchFish.dir = -1; catchFish.rot = 0; catchFish.expr = "wow";
+  reelStart = { x: catchFish.x, y: catchFish.y };
+  reelEnd = { x: g.dockEndX + 78*g.u,
+              y: bobber.inSky ? VH*0.36 : g.waterY + VH*0.085 };
+  bobber.visible = false; bobber.dip = 0;
+  reelProgress = 20; reelTimer = 12; rodBend = 1;
+  setState("reeling"); updateReelBars();
+  if (bobber.inSky) { SE.pop(); sparkles(catchFish.x, catchFish.y, 18, ["#fff0aa","#ffffff"], 130); }
+  else { SE.splash(); splash(catchFish.x, catchFish.y, 24); }
+}
+function reelTap() {
+  if (state !== "reeling" || overlayOpen) return;
+  reelProgress = Math.min(100, reelProgress + 14);
+  rodBend = 1.25;
+  SE.click(reelProgress);
+  updateReelBars();
+  if (reelProgress >= 100) reelSuccess();
+}
+async function reelEscape() {
+  const id = castToken, g = geo();
+  setState("escaping");
+  SE.escape(); rodBend = 0;
+  const x0 = catchFish.x, y0 = catchFish.y;
+  await tween(.85, k => {
+    catchFish.x = lerp(x0, VW + 180, k*k);
+    catchFish.y = lerp(y0, bobber.inSky ? g.skyY - 40 : y0 + VH*0.14, k);
+    catchFish.dir = 1; catchFish.rot = Math.sin(k*Math.PI*4) * 0.3;
+  });
+  if (!alive(id)) return;
+  catchFish.active = false; catchFish.rot = 0;
+  say("reelEsc", "wow");
+  bobber.visible = true;
+  await reelBobberHome(id);
+  if (alive(id)) setState("idle");
+}
+async function reelSuccess() {
+  const id = castToken, g = geo();
+  setState("showcase");
+  rodBend = 0;
+  catchFish.active = false;
+  bobber.visible = true;
+  const tip = rodTipNow(g);
+  bobber.x = tip.x + 6; bobber.y = tip.y + 34*g.u; bobber.inSky = false;
+  const item = currentBug === "boot"
+    ? { kind: "boot", sp: null, size: 27, note: "boot" }
+    : { kind: "fish", sp: currentSp.id,
+        size: currentBug === "sky" ? 32 : currentBug === "spin" ? 28 : Math.round(rand(16, 44)),
+        note: currentBug };
+  collection.push(item);
+  let clearedNow = false;
+  if (!freePlay) {
+    runCaught = Math.min(runCaught + 1, GOAL);
+    runCaptures.push(item);
+    clearedNow = runCaught >= GOAL && !cleared;
+    if (clearedNow) { cleared = true; markClearedFishing(); }
+  }
+  updateCounts(); fpersist();
+  showcaseItem = item;
+  showcaseRot = currentBug === "spin" ? Math.PI : 0;
+  showBanner(L().gotcha(itemName(item)), 2600);
+  SE.jingle();
+  starBurst(g.showcase.x, g.showcase.y - 40, 14);
+  sparkles(g.showcase.x, g.showcase.y, 22, ["#c8f5dc","#fff0aa","#ffd7ea"], 200);
+  if (currentBug === "boot") say("bugBoot", "proud");
+  else if (currentBug === "spin") say("bugSpin", "proud");
+  else if (currentBug === "sky") say("skyHome", "proud");
+  else say("caught", "proud");
+  if (currentBug === "spin") {
+    /* BUG 3: hangs upside-down, slowly spinning through the whole showcase */
+    tween(5.0, k => showcaseRot = Math.PI + k * Math.PI * 2);
+    await wait(5200);
+  } else if (currentBug === "boot") await wait(4400);
+  else if (currentBug === "sky") await wait(4000);
+  else await wait(3000);
+  if (!alive(id)) return;
+  showcaseItem = null; showcaseRot = 0;
+  if (clearedNow) {
+    setState("clear");
+    await showClearPopup();
+    await showEnding();
+    return;
+  }
+  setState("idle");
+  if (!freePlay) sayPair(LINES.progress(runCaught, GOAL)[0], "happy");
+}
+
+/* ---------- clear popup / ending / collection ---------- */
+let clearPopResolve = null;
+function showClearPopup() {
+  return new Promise(res => {
+    clearPopResolve = res;
+    const el = $("fishingClearPop");
+    el.classList.add("open");
+    requestAnimationFrame(() => el.classList.add("show"));
+    SE.pop();
+    $("fishingClearBtn").focus({ preventScroll: true });
+  });
+}
+async function showEnding() {
+  await fadeSwap(() => { setScene("ending"); renderEnding(); $("fishingEnding").classList.add("open"); });
+  SE.jingle();
+  starBurst(VW*0.4, VH*0.35, 16);
+  say("ending", "proud");
+}
+function makeCard(item) {
+  const card = document.createElement("div"); card.className = "colCard";
+  const c = document.createElement("canvas"); c.width = 208; c.height = 156;
+  const g2 = c.getContext("2d");
+  if (item.kind === "boot") drawBoot(g2, 104, 80, 104, 0.06);
+  else drawFish(g2, 104, 80, 158, speciesById(item.sp), 1, 0, "happy", 0, false);
+  const nm = document.createElement("div"); nm.className = "cn"; nm.textContent = itemName(item);
+  const sz = document.createElement("div"); sz.className = "cl"; sz.textContent = item.size + " cm";
+  const nt = document.createElement("div"); nt.className = "cs"; nt.textContent = L().notes[item.note] || "";
+  card.append(c, nm, sz, nt);
+  return card;
+}
+function renderCollection() {
+  const grid = $("fishingColGrid"); grid.innerHTML = "";
+  $("fishingColSub").textContent = L().colSub(collection.length);
+  $("fishingColEmpty").classList.toggle("hidden", collection.length > 0);
+  $("fishingColEmpty").textContent = L().colEmpty;
+  collection.forEach(item => grid.appendChild(makeCard(item)));
+}
+function renderEnding() {
+  const grid = $("fishingEndGrid"); grid.innerHTML = "";
+  runCaptures.slice(-GOAL).forEach(item => grid.appendChild(makeCard(item)));
+}
+function resetRun() {
+  runCaught = 0; runCaptures = []; cleared = false; freePlay = false;
+  castToken++;
+  resetEntities();
+  setState("idle"); updateCounts(); fpersist();
+}
+
+/* ---------- frame loop ---------- */
+let lastTs = 0, splashTick = 0;
+let fishingActive = false;
+function frame(ts) {
+  if (!fishingActive) return;
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (ts - lastTs)/1000 || 0.016);
+  lastTs = ts;
+  const t = ts/1000;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  stepTweens(dt);
+  for (let i = ripples.length-1; i >= 0; i--) {
+    ripples[i].life += dt;
+    if (ripples[i].life > ripples[i].max) ripples.splice(i, 1);
+  }
+  /* idle bobber hangs from the rod tip */
+  if (state === "idle" || scene === "title") {
+    const g = geo(), tip = rodTipNow(g);
+    bobber.x = tip.x + 6 + (REDUCED ? 0 : Math.sin(t*1.8)*5);
+    bobber.y = tip.y + 36*g.u;
+    bobber.visible = true;
+  }
+  /* bite window */
+  if (state === "bite" && scene === "fish") {
+    if (overlayOpen) biteDeadline += dt*1000;
+    else if (ts > biteDeadline) missBite();
+  }
+  /* reeling */
+  if (state === "reeling" && !overlayOpen) {
+    reelProgress -= 3 * dt;
+    reelTimer -= dt;
+    const k = clamp(reelProgress, 0, 100) / 100;
+    catchFish.x = lerp(reelStart.x, reelEnd.x, k);
+    catchFish.y = lerp(reelStart.y, reelEnd.y, k) + (REDUCED ? 0 : Math.sin(t*9)*7);
+    catchFish.rot = REDUCED ? 0 : Math.sin(t*10) * 0.22;
+    splashTick += dt;
+    if (splashTick > 0.34) {
+      splashTick = 0;
+      if (bobber.inSky) sparkles(catchFish.x, catchFish.y + 14, 3, ["#fff0aa","#ffffff"], 60);
+      else splash(catchFish.x, catchFish.y + 8, 7);
+    }
+    updateReelBars();
+    if (reelTimer <= 0) reelEscape();
+  }
+  const bendTarget = state === "reeling" ? 0.85 : state === "bite" ? 0.75 : 0;
+  rodBend += (bendTarget - rodBend) * Math.min(1, dt*7);
+  drawScene(t);
+  drawPresenterLayer(t);
+  for (let i = particles.length-1; i >= 0; i--) {
+    const p = particles[i]; p.life += dt;
+    if (p.life < 0) continue;
+    if (p.life > p.max) { particles.splice(i,1); continue; }
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.vy += (p.grav || (p.shape === "star" ? 130 : -24)) * dt;
+    ctx.save(); ctx.globalAlpha = 1 - p.life/p.max;
+    if (p.shape === "star") {
+      ctx.translate(p.x, p.y); ctx.rotate((p.rot||0) + p.life*1.6);
+      starPath(ctx, 0, 0, p.r); ctx.fillStyle = p.color; ctx.fill();
+      ctx.strokeStyle = "#e6aa3c"; ctx.lineWidth = 2; ctx.stroke();
+    } else ell(ctx, p.x, p.y, p.r, p.shape === "drop" ? p.r*1.5 : p.r, p.color);
+    ctx.restore();
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = floaters.length-1; i >= 0; i--) {
+    const f = floaters[i]; f.life += dt;
+    if (f.life > f.max) { floaters.splice(i,1); continue; }
+    const k = f.life / f.max;
+    ctx.save();
+    ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k-0.75)/0.25;
+    ctx.font = `800 ${f.size}px "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif`;
+    ctx.lineWidth = 8; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineJoin = "round";
+    const y = f.y - ease(k)*54;
+    ctx.strokeText(f.text, f.x, y);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y);
+    ctx.restore();
+  }
+  if (fadeAlpha > 0) {
+    ctx.fillStyle = `rgba(240,252,244,${fadeAlpha})`;
+    ctx.fillRect(0, 0, VW, VH);
+  }
+}
+
+/* ---------- UI wiring ---------- */
+function applyI18n() {
+  document.documentElement.lang = lang;
+  fishScreen.querySelectorAll("[data-fishing-i18n]").forEach(el => {
+    const v = L()[el.dataset.fishingI18n];
+    if (typeof v === "string") el.textContent = v;
+  });
+  $("fishingGameTitle").innerHTML = lang === "en" ? "Bug<br>Fishing" : "バグ釣り";
+  $("fishingTitleNote").textContent = L().titleNote;
+  $("fishingLangBtn").textContent = L().langBtn;
+  $("fishingSoundBtn").textContent = soundOn ? "♪ ON" : "♪ OFF";
+  $("fishingVoiceBtn").textContent = voiceOn ? "🗣 ON" : "🗣 OFF";
+  updateCounts(); refreshControls();
+  if (overlayOpen) renderCollection();
+  if ($("fishingEnding").classList.contains("open")) renderEnding();
+  if (presenter.lastPair)
+    bubble.textContent = lang === "en" ? presenter.lastPair[1] : presenter.lastPair[0];
+}
+let resetArmed = false;
+$("fishingColBtn").addEventListener("click", () => {
+  audioInit(); SE.pop();
+  overlayOpen = true; resetArmed = false;
+  const rb = $("fishingResetBtn"); rb.classList.remove("armed"); rb.textContent = L().reset;
+  renderCollection();
+  $("fishingCollection").classList.add("open");
+});
+function closeCollection() {
+  overlayOpen = false;
+  $("fishingCollection").classList.remove("open");
+}
+$("fishingColClose").addEventListener("click", () => { SE.pop(); closeCollection(); });
+$("fishingCollection").addEventListener("click", e => { if (e.target === $("fishingCollection")) closeCollection(); });
+$("fishingResetBtn").addEventListener("click", () => {
+  const rb = $("fishingResetBtn");
+  if (!resetArmed) {
+    resetArmed = true; rb.classList.add("armed"); rb.textContent = L().resetArm;
+    setTimeout(() => { resetArmed = false; rb.classList.remove("armed"); rb.textContent = L().reset; }, 3500);
+    return;
+  }
+  collection = []; resetRun();
+  renderCollection();
+  resetArmed = false; rb.classList.remove("armed"); rb.textContent = L().reset;
+  SE.escape();
+});
+$("fishingLangBtn").addEventListener("click", () => {
+  audioInit();
+  lang = lang === "ja" ? "en" : "ja";
+  __BMFsave.lang = lang; if (__BMF.persist) __BMF.persist();
+  applyI18n(); SE.pop();
+});
+$("fishingSoundBtn").addEventListener("click", () => {
+  soundOn = !soundOn; __BMFsave.sound = soundOn; if (__BMF.persist) __BMF.persist(); applyI18n();
+  if (soundOn) { audioInit(); bgmStart(); SE.pop(); }
+});
+$("fishingVoiceBtn").addEventListener("click", () => {
+  voiceOn = !voiceOn; __BMFsave.voice = voiceOn; if (__BMF.persist) __BMF.persist(); applyI18n();
+  if (!voiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  else { audioInit(); say("idle", "happy"); }
+});
+$("fishingClearBtn").addEventListener("click", () => {
+  if (!clearPopResolve) return;
+  const res = clearPopResolve; clearPopResolve = null;
+  SE.pop();
+  const el = $("fishingClearPop");
+  el.classList.remove("show");
+  setTimeout(() => { el.classList.remove("open"); res(); }, REDUCED ? 0 : 200);
+});
+$("fishingAgainBtn").addEventListener("click", async () => {
+  audioInit(); SE.pop(); resetRun();
+  $("fishingEnding").classList.remove("open");
+  await fadeSwap(() => setScene("fish"));
+  say("start", "happy");
+});
+$("fishingFreeBtn").addEventListener("click", async () => {
+  audioInit(); SE.pop();
+  freePlay = true; cleared = true; updateCounts(); fpersist();
+  $("fishingEnding").classList.remove("open");
+  await fadeSwap(() => setScene("fish"));
+  setState("idle");
+  say("free", "happy");
+});
+$("fishingStartBtn").addEventListener("click", async () => {
+  audioInit(); SE.pop();
+  await fadeSwap(() => { setScene("fish"); setState("idle"); });
+  say("start", "happy");
+});
+function actionTap() {
+  audioInit();
+  if (state === "idle") doCast();
+  else if (state === "bite") hook();
+  else if (state === "reeling") reelTap();
+}
+let lastPointerTap = 0;
+$("fishingActionBtn").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  lastPointerTap = performance.now();
+  actionTap();
+});
+$("fishingActionBtn").addEventListener("click", () => {
+  if (performance.now() - lastPointerTap < 450) return;
+  actionTap();
+});
+cv.addEventListener("pointerdown", e => {
+  audioInit();
+  if (scene === "fish" && state === "bite") { hook(); return; }
+  if (scene === "fish" && state === "reeling") { reelTap(); return; }
+  const p = presenterRect();
+  if (e.clientX > p.x && e.clientY > p.y) {
+    SE.pop();
+    say(scene === "title" ? "title" : "idle", "proud");
+    return;
+  }
+  if (scene === "fish" && state === "waiting" && e.clientY > geo().waterY)
+    ripples.push({ x: e.clientX, y: e.clientY, life: 0, max: 1.2, r0: 8, r1: 58 });
+});
+window.addEventListener("keydown", e => {
+  if (fishScreen.classList.contains("sh-hidden")) return;
+  if (overlayOpen) { if (e.key === "Escape") closeCollection(); return; }
+  if (e.key !== " " && e.key !== "Enter") return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (scene === "title") $("fishingStartBtn").click();
+  else if (scene === "fish") actionTap();
+});
+
+/* ---------- init ---------- */
+ambientFish = [
+  { speed: 0.021, off: 0.1, depth: 0.16 },
+  { speed: 0.016, off: 0.55, depth: 0.26 },
+  { speed: 0.026, off: 0.8, depth: 0.34 },
+];
+resize();
+resetEntities();
+applyI18n();
+setScene("title");
+/* ---- shelf bridge: enter shows the screen + starts the loop,
+   exit stops the loop, the BGM and the voice first ---- */
+function enterFishing() {
+  fishingActive = true;
+  /* follow the shelf-wide lang/sound/voice (they may have changed on the shelf) */
+  lang = __BMFsave.lang || lang;
+  soundOn = __BMFsave.sound !== false; voiceOn = __BMFsave.voice !== false;
+  resize(); applyI18n();
+  audioInit(); if (soundOn) bgmStart();
+  lastTs = 0;
+  requestAnimationFrame(frame);
+  if (scene === "title") {
+    setTimeout(function () {
+      if (!fishingActive || scene !== "title") return;
+      presenter.lastPair = LINES.title[0];
+      bubble.textContent = lang === "en" ? LINES.title[0][1] : LINES.title[0][0];
+      bubble.classList.add("show");
+      layoutBubble();
+    }, 450);
+  }
+}
+function exitFishing() {
+  fishingActive = false;
+  castToken++; /* kill any in-flight cast/reel/showcase flow */
+  if (scene === "fish") { shadow.active = false; catchFish.active = false; showcaseItem = null; resetEntities(); setState("idle"); }
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  bubble.classList.remove("show");
+  overlayOpen = false;
+  $("fishingCollection").classList.remove("open");
+  $("fishingEnding").classList.remove("open");
+  var cp = $("fishingClearPop"); cp.classList.remove("show"); cp.classList.remove("open");
+}
+/* hooks for automated verification */
+window.__FISHING = { enter: enterFishing, exit: exitFishing,
+  get save(){ return { collection: collection.slice(), runCaptures: runCaptures.slice(),
+    runCaught: runCaught, freePlay: freePlay, cleared: cleared,
+    everCleared: everCleared, celebrationPending: celebrationPending, clears: clears }; },
+  get clearedEver(){ return everCleared === true || cleared === true; },
+  fpersist: fpersist, clearPending: clearPendingFishing,
+  doCast: doCast, hook: hook, reelTap: reelTap, resetRun: resetRun, GOAL: GOAL,
+  get scene(){ return scene; }, get state(){ return state; },
+  get runCaught(){ return runCaught; }, get collection(){ return collection; } };
+window.__BF = window.__FISHING;
+
+})();
+</script>
+
+<script>
 /* ============ shelf logic ============ */
 /* ===== 動画リンク設定 =====
    各カセットの「▶動画」ボタンの飛び先。動画を公開したら、ここに
@@ -3473,7 +5122,8 @@ window.__BM = { get scene(){ return scene; }, battle, save, player,
    空文字のあいだは、ミントが「準備中です！」と案内する。 */
 var VIDEO_URLS = {
   rpg: "https://www.youtube.com/watch?v=DB_yGg3QDXI", /* バグズモンスターズの動画 */
-  racing: "" /* バグレーシングの動画（未公開） */
+  racing: "" /* バグレーシングの動画（未公開） */,
+  fishing: "" /* バグ釣りの動画（未公開） */
 };
 (function () {
   var shelf = document.getElementById('shelfScreen');
@@ -3481,7 +5131,9 @@ var VIDEO_URLS = {
   var bubble = document.getElementById('mintBubble');
   var seal = document.getElementById('clearSeal');
   var sealRacing = document.getElementById('clearSealRacing');
+  var sealFishing = document.getElementById('clearSealFishing');
   var racingScreen = document.getElementById('racingScreen');
+  var fishingScreen = document.getElementById('fishingScreen');
   var soundBtn = document.getElementById('shelfSoundBtn');
   var audio = (window.__BM && window.__BM.audio) || null;
   /* per-cassette "celebration shown" flag: the shelf celebrates a clear
@@ -3532,6 +5184,21 @@ var VIDEO_URLS = {
     try { localStorage.removeItem(CELEBRATED_KEY_RACING); } catch (e) {}
   }
 
+  var CELEBRATED_KEY_FISHING = 'shelf-celebrated-fishing-v1';
+  var celebratedFishingThisSession = false;
+  function celebrationShownFishing() {
+    if (!canStore()) return celebratedFishingThisSession;
+    try { return localStorage.getItem(CELEBRATED_KEY_FISHING) === '1'; } catch (e) { return celebratedFishingThisSession; }
+  }
+  function markCelebratedFishing() {
+    celebratedFishingThisSession = true;
+    try { localStorage.setItem(CELEBRATED_KEY_FISHING, '1'); } catch (e) {}
+  }
+  function clearCelebratedFishing() {
+    celebratedFishingThisSession = false;
+    try { localStorage.removeItem(CELEBRATED_KEY_FISHING); } catch (e) {}
+  }
+
   /* Browsers block audio before a gesture: the first tap anywhere on the
      shelf starts the shelf BGM. The sound button and the RPG cart handle
      their own audio (toggle / game BGM), so they are skipped here. */
@@ -3542,12 +5209,12 @@ var VIDEO_URLS = {
     soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   shelf.addEventListener('pointerdown', function (e) {
-    if (!audio || e.target.closest('#shelfSoundBtn, #shelfUpdateBtn, #rpgCart, #racingCart, .sh-channelBtn')) return;
+    if (!audio || e.target.closest('#shelfSoundBtn, #shelfUpdateBtn, #rpgCart, #racingCart, #fishingCart, .sh-channelBtn')) return;
     audio.unlockShelf();
   });
   shelf.addEventListener('keydown', function (e) {
     if (!audio || (e.key !== 'Enter' && e.key !== ' ')) return;
-    if (e.target.closest && e.target.closest('#shelfSoundBtn, #shelfUpdateBtn, #rpgCart, #racingCart, .sh-channelBtn')) return;
+    if (e.target.closest && e.target.closest('#shelfSoundBtn, #shelfUpdateBtn, #rpgCart, #racingCart, #fishingCart, .sh-channelBtn')) return;
     audio.unlockShelf();
   });
   soundBtn.addEventListener('click', function () {
@@ -3634,6 +5301,27 @@ var VIDEO_URLS = {
     return info;
   }
   function isClearedRacing() { return clearedInfoRacing().cleared; }
+  function clearedInfoFishing() {
+    var info = { cleared: false, pending: false };
+    var sources = [];
+    if (window.__FISHING && window.__FISHING.save) sources.push(window.__FISHING.save);
+    try {
+      var fs = JSON.parse(localStorage.getItem('bugs-fishing-v1') || 'null');
+      if (fs) sources.push(fs);
+    } catch (e) {}
+    sources.forEach(function (sv) {
+      if (!sv) return;
+      if (sv.everCleared === true || sv.cleared === true || sv.freePlay === true ||
+          sv.runCaught >= 3 ||
+          (Array.isArray(sv.collection) && sv.collection.length >= 3)) info.cleared = true;
+      if (sv.celebrationPending === true) info.pending = true;
+    });
+    return info;
+  }
+  function isClearedFishing() { return clearedInfoFishing().cleared; }
+  function consumePendingFishing() {
+    if (window.__FISHING && window.__FISHING.clearPending) window.__FISHING.clearPending();
+  }
   function consumePendingRacing() {
     if (window.__RACING && window.__RACING.save) {
       window.__RACING.save.celebrationPending = false;
@@ -3650,6 +5338,7 @@ var VIDEO_URLS = {
     var c = isCleared();
     seal.classList.toggle('sh-hidden', !c);
     if (sealRacing) sealRacing.classList.toggle('sh-hidden', !isClearedRacing());
+    if (sealFishing) sealFishing.classList.toggle('sh-hidden', !isClearedFishing());
     return c;
   }
   /* star garland + 「クリア n/6」 counter in the sign. Total = cassettes
@@ -3658,7 +5347,8 @@ var VIDEO_URLS = {
   var clearCountEl = document.getElementById('clearCount');
   function clearedCount() {
     return (isCleared() ? 1 : 0)      /* RPG バグズモンスターズ */
-         + (isClearedRacing() ? 1 : 0); /* RACING バグレーシング */
+         + (isClearedRacing() ? 1 : 0) /* RACING バグレーシング */
+         + (isClearedFishing() ? 1 : 0); /* FISHING バグ釣り */
   }
   function refreshClearCount() {
     var total = document.querySelectorAll('.sh-cart').length;
@@ -3717,6 +5407,9 @@ var VIDEO_URLS = {
     var infoR = clearedInfoRacing();
     if (!infoR.cleared) clearCelebratedRacing();
     else if (infoR.pending || !celebrationShownRacing()) queue.push('racing');
+    var infoF = clearedInfoFishing();
+    if (!infoF.cleared) clearCelebratedFishing();
+    else if (infoF.pending || !celebrationShownFishing()) queue.push('fishing');
     if (!queue.length) return false;
     if (celebrationScheduled) return true;
     celebrationScheduled = true;
@@ -3731,6 +5424,9 @@ var VIDEO_URLS = {
         if (which === 'rpg') {
           celebrateClear(seal, document.getElementById('rpgCart').closest('.sh-cartWrap'));
           markCelebrated(); consumePending();
+        } else if (which === 'fishing') {
+          celebrateClear(sealFishing, document.getElementById('fishingCart').closest('.sh-cartWrap'));
+          markCelebratedFishing(); consumePendingFishing();
         } else {
           celebrateClear(sealRacing, document.getElementById('racingCart').closest('.sh-cartWrap'));
           markCelebratedRacing(); consumePendingRacing();
@@ -3800,7 +5496,7 @@ var VIDEO_URLS = {
   var mintLines = [
     'わたしは ミントです！ よろしくお願いします！',
     '頭のスライムは 友だちです。仕様です！',
-    'RPGとレーシングのカセットから あそべますよ！',
+    'RPGとレーシングと釣りのカセットから あそべますよ！',
     VIDEO_URLS.rpg
       ? 'カセットの「▶動画」から、そのゲームの動画も見られますよ！'
       : 'カセットの「▶動画」ボタン、動画ができたら そこから見られますよ！',
@@ -3827,6 +5523,31 @@ var VIDEO_URLS = {
     if (window.__RACING) window.__RACING.enter();
     document.getElementById('rcBackBtn').focus({ preventScroll: true });
   });
+  document.getElementById('fishingCart').addEventListener('click', function () {
+    if (audio && audio.enterFishing) audio.enterFishing();
+    shelf.classList.add('sh-hidden');
+    fishingScreen.classList.remove('sh-hidden');
+    if (window.__FISHING) window.__FISHING.enter();
+    document.getElementById('fishingBackBtn').focus({ preventScroll: true });
+  });
+  function backFromFishing() {
+    if (window.__FISHING) window.__FISHING.exit(); /* stop loop/voice/BGM first */
+    if (audio) audio.exitToShelf();
+    refreshSoundBtn();
+    fishingScreen.classList.add('sh-hidden');
+    shelf.classList.remove('sh-hidden');
+    if (!maybeCelebrateClear()) {
+      if (isClearedFishing()) {
+        say('おかえりなさい！ 釣りのシール、光ってますね！');
+      } else {
+        say('おかえりなさい！<br>つぎも 全部、仕様です！');
+      }
+      appendDebug();
+    }
+    document.getElementById('fishingCart').focus({ preventScroll: true });
+  }
+  document.getElementById('fishingBackBtn').addEventListener('click', backFromFishing);
+  document.getElementById('fishingShelfBtn').addEventListener('click', backFromFishing);
   function backFromRacing() {
     if (window.__RACING) window.__RACING.exit(); /* stop loop/voice first */
     if (audio) audio.exitToShelf();
@@ -3866,6 +5587,7 @@ var VIDEO_URLS = {
     window.addEventListener(type, function (e) {
       if (!game.classList.contains('sh-hidden')) return;
       if (racingScreen && !racingScreen.classList.contains('sh-hidden')) return;
+      if (fishingScreen && !fishingScreen.classList.contains('sh-hidden')) return;
       var arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
       if (arrows.indexOf(e.key) >= 0) { e.preventDefault(); e.stopImmediatePropagation(); }
       else if (e.target === document.body && [' ', 'Enter', '1', '2', '3'].indexOf(e.key) >= 0) {
@@ -3883,17 +5605,21 @@ var VIDEO_URLS = {
   /* celebrate on load too: a clear from an earlier session that was
      never celebrated on the shelf still gets its moment, once */
   if (!maybeCelebrateClear()) {
-    if (isCleared() && isClearedRacing()) say('おかえりなさい！<br>2本とも クリアずみです！🏆');
-    else if (isClearedRacing()) say('おかえりなさい！<br>レーシングは クリアずみです！🏆');
-    else if (isCleared()) say('おかえりなさい！<br>RPGは クリアずみです！🏆');
+    var doneNames = [];
+    if (isCleared()) doneNames.push('RPG');
+    if (isClearedRacing()) doneNames.push('レーシング');
+    if (isClearedFishing()) doneNames.push('釣り');
+    if (doneNames.length) say('おかえりなさい！<br>' + doneNames.join('・') + 'は クリアずみです！🏆');
     appendDebug();
   }
   /* hooks for automated verification */
   window.__SHELF = { maybeCelebrateClear: maybeCelebrateClear, isCleared: isCleared,
                      isClearedRacing: isClearedRacing, clearedInfoRacing: clearedInfoRacing,
+                     isClearedFishing: isClearedFishing, clearedInfoFishing: clearedInfoFishing,
                      clearedInfo: clearedInfo, debugState: debugState,
                      celebrationShown: celebrationShown, clearCelebrated: clearCelebrated,
-                     clearCelebratedRacing: clearCelebratedRacing };
+                     clearCelebratedRacing: clearCelebratedRacing,
+                     clearCelebratedFishing: clearCelebratedFishing };
 })();
 </script>
 <script>
