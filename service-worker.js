@@ -1,7 +1,7 @@
 /* ミントのバグカセット service worker
    Standing rule: NETWORK-FIRST for navigation with ~3s timeout, cache fallback.
    Never pure cache-first. Bump CACHE_NAME on every content push. */
-const CACHE_NAME = 'mint-cassette-v10';
+const CACHE_NAME = 'mint-cassette-v11';
 const PRECACHE = [
   './',
   './index.html',
